@@ -7,8 +7,6 @@
   <VTEHub.TerminalUnusable>The terminal is currently unusable (no power, solar flare, or unreachable).</VTEHub.TerminalUnusable>
   <VTEHub.TabPrices>Prices</VTEHub.TabPrices>
   <VTEHub.TabNews>News</VTEHub.TabNews>
-  <VTEHub.TabStocks>Stocks</VTEHub.TabStocks>
-  <VTEHub.TabCandles>Candles</VTEHub.TabCandles>
   <VTEHub.TabContracts>Contracts</VTEHub.TabContracts>
   <VTEHub.TabBank>Bank</VTEHub.TabBank>
   <VTEHub.TabModel>Model</VTEHub.TabModel>
@@ -73,4 +71,18 @@
   <VTEHub.Market.Ordered>Ordered {0} x{1}, paid {2}, arriving on day {3}.</VTEHub.Market.Ordered>
   <VTEHub.Market.Delivered>Order delivered: {0} x{1}</VTEHub.Market.Delivered>
   <VTEHub.Settings.EnableMarketplace>Enable online marketplace</VTEHub.Settings.EnableMarketplace>
+  <VTEHub.TabStocksKline>Stocks/K-line</VTEHub.TabStocksKline>
+  <VTEHub.Stock.Company>{0} | price {1}</VTEHub.Stock.Company>
+  <VTEHub.Stock.Bank>Bank: </VTEHub.Stock.Bank>
+  <VTEHub.Stock.Balance>Balance: {0}</VTEHub.Stock.Balance>
+  <VTEHub.Stock.NoBank>No bank is available.</VTEHub.Stock.NoBank>
+  <VTEHub.Stock.Holdings>Held {0} | avg {1} | P/L {2}</VTEHub.Stock.Holdings>
+  <VTEHub.Stock.Quantity>Qty</VTEHub.Stock.Quantity>
+  <VTEHub.Stock.Buy>Buy</VTEHub.Stock.Buy>
+  <VTEHub.Stock.Sell>Sell</VTEHub.Stock.Sell>
+  <VTEHub.Stock.Cost>Cost {0}</VTEHub.Stock.Cost>
+  <VTEHub.Stock.Proceeds>Proceeds {0}</VTEHub.Stock.Proceeds>
+  <VTEHub.Stock.FollowNews>Follow company news</VTEHub.Stock.FollowNews>
+  <VTEHub.Stock.Bought>Bought {0} shares for {1}</VTEHub.Stock.Bought>
+  <VTEHub.Stock.Sold>Sold {0} shares for {1}</VTEHub.Stock.Sold>
 </LanguageData>

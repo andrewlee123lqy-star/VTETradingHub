@@ -7,8 +7,6 @@
   <VTEHub.TerminalUnusable>终端当前不可用（断电、日蚀或无法使用）。</VTEHub.TerminalUnusable>
   <VTEHub.TabPrices>行情</VTEHub.TabPrices>
   <VTEHub.TabNews>新闻</VTEHub.TabNews>
-  <VTEHub.TabStocks>股票</VTEHub.TabStocks>
-  <VTEHub.TabCandles>K线</VTEHub.TabCandles>
   <VTEHub.TabContracts>合约</VTEHub.TabContracts>
   <VTEHub.TabBank>银行</VTEHub.TabBank>
   <VTEHub.TabModel>模型</VTEHub.TabModel>
@@ -73,4 +71,18 @@
   <VTEHub.Market.Ordered>已下单：{0} x{1}，支付 {2}，预计第 {3} 天到货。</VTEHub.Market.Ordered>
   <VTEHub.Market.Delivered>订单已送达：{0} x{1}</VTEHub.Market.Delivered>
   <VTEHub.Settings.EnableMarketplace>启用在线商城</VTEHub.Settings.EnableMarketplace>
+  <VTEHub.TabStocksKline>股票/K线</VTEHub.TabStocksKline>
+  <VTEHub.Stock.Company>{0}｜现价 {1}</VTEHub.Stock.Company>
+  <VTEHub.Stock.Bank>银行：</VTEHub.Stock.Bank>
+  <VTEHub.Stock.Balance>余额：{0}</VTEHub.Stock.Balance>
+  <VTEHub.Stock.NoBank>当前没有可用的银行。</VTEHub.Stock.NoBank>
+  <VTEHub.Stock.Holdings>持有 {0} 股｜均价 {1}｜浮动盈亏 {2}</VTEHub.Stock.Holdings>
+  <VTEHub.Stock.Quantity>数量</VTEHub.Stock.Quantity>
+  <VTEHub.Stock.Buy>买入</VTEHub.Stock.Buy>
+  <VTEHub.Stock.Sell>卖出</VTEHub.Stock.Sell>
+  <VTEHub.Stock.Cost>成本 {0}</VTEHub.Stock.Cost>
+  <VTEHub.Stock.Proceeds>收入 {0}</VTEHub.Stock.Proceeds>
+  <VTEHub.Stock.FollowNews>关注该公司新闻</VTEHub.Stock.FollowNews>
+  <VTEHub.Stock.Bought>买入 {0} 股，花费 {1}</VTEHub.Stock.Bought>
+  <VTEHub.Stock.Sold>卖出 {0} 股，收入 {1}</VTEHub.Stock.Sold>
 </LanguageData>
