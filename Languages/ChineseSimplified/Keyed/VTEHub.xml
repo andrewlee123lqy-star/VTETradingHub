@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <VTEHub.OpenHub>打开贸易中心</VTEHub.OpenHub>
+  <VTEHub.OpenHubDesc>打开合并的行情、新闻、股票、K线、合约和银行界面。</VTEHub.OpenHubDesc>
+  <VTEHub.NoNegotiator>没有可用的谈判者：需要一名能说话、能到达终端的殖民者。</VTEHub.NoNegotiator>
+  <VTEHub.TerminalUnusable>终端当前不可用（断电、日蚀或无法使用）。</VTEHub.TerminalUnusable>
+  <VTEHub.TabPrices>行情</VTEHub.TabPrices>
+  <VTEHub.TabNews>新闻</VTEHub.TabNews>
+  <VTEHub.TabStocks>股票</VTEHub.TabStocks>
+  <VTEHub.TabCandles>K线</VTEHub.TabCandles>
+  <VTEHub.TabContracts>合约</VTEHub.TabContracts>
+  <VTEHub.TabBank>银行</VTEHub.TabBank>
+  <VTEHub.TabModel>模型</VTEHub.TabModel>
+  <VTEHub.ModelDisabled>股票模型已关闭，可在 Mod 设置中开启。</VTEHub.ModelDisabled>
+  <VTEHub.ModelNoData>股票模型组件尚未初始化。</VTEHub.ModelNoData>
+  <VTEHub.ModelCompany>公司</VTEHub.ModelCompany>
+  <VTEHub.ModelPrice>现价</VTEHub.ModelPrice>
+  <VTEHub.ModelAnchor>内在价值</VTEHub.ModelAnchor>
+  <VTEHub.ModelDeviation>偏离</VTEHub.ModelDeviation>
+  <VTEHub.ModelVolatility>日波动</VTEHub.ModelVolatility>
+  <VTEHub.ModelInventory>库存</VTEHub.ModelInventory>
+  <VTEHub.ModelStatus>状态</VTEHub.ModelStatus>
+  <VTEHub.ModelLimitUp>涨停</VTEHub.ModelLimitUp>
+  <VTEHub.ModelLimitDown>跌停</VTEHub.ModelLimitDown>
+  <VTEHub.ModelNormal>正常</VTEHub.ModelNormal>
+  <VTEHub.ModelQuarterRevenue>本季营收</VTEHub.ModelQuarterRevenue>
+  <VTEHub.ModelQuarterProfit>本季利润</VTEHub.ModelQuarterProfit>
+  <VTEHub.LastReportTip>上季（第 {0} 季度）：营收 {1}，利润 {2}，超预期 {3}%</VTEHub.LastReportTip>
+  <VTEHub.QuarterReport>{0} 第 {1} 季度财报：营收 {2}，利润 {3}</VTEHub.QuarterReport>
+  <VTEHub.Settings.EnableModel>启用股票价格模型</VTEHub.Settings.EnableModel>
+  <VTEHub.Settings.Volatility>波动倍率</VTEHub.Settings.Volatility>
+  <VTEHub.Settings.Reversion>均值回复强度</VTEHub.Settings.Reversion>
+  <VTEHub.Settings.PriceLimit>单日涨跌幅上限</VTEHub.Settings.PriceLimit>
+  <VTEHub.Settings.OperatingPressure>经营压力（越高越容易亏损）</VTEHub.Settings.OperatingPressure>
+  <VTEHub.Settings.Reset>恢复默认</VTEHub.Settings.Reset>
+  <VTEHub.NoBanks>当前没有可用的派系银行。</VTEHub.NoBanks>
+  <VTEHub.NoCompanies>股票市场暂无公司。</VTEHub.NoCompanies>
+  <VTEHub.NoData>该公司的价格历史不足，无法绘制 K 线。</VTEHub.NoData>
+  <VTEHub.CandleTitle>{0} K线（{1} 日聚合）</VTEHub.CandleTitle>
+  <VTEHub.Span5>5日</VTEHub.Span5>
+  <VTEHub.Span10>10日</VTEHub.Span10>
+  <VTEHub.Span20>20日</VTEHub.Span20>
+  <VTEHub.BankSelector>选择银行：</VTEHub.BankSelector>
+
+  <VTEHub.BankInterestLine>存款年利率 {0}%｜昨日利息 {1} 银</VTEHub.BankInterestLine>
+  <VTEHub.BankInterestDisabled>存款利息已关闭</VTEHub.BankInterestDisabled>
+  <VTEHub.BankInterestNoData>利息组件尚未初始化</VTEHub.BankInterestNoData>
+  <VTEHub.Settings.EnableBankInterest>启用存款利息</VTEHub.Settings.EnableBankInterest>
+  <VTEHub.Settings.BankBaseRate>基准年利率</VTEHub.Settings.BankBaseRate>
+  <VTEHub.Settings.BankRateVolatility>利率波动</VTEHub.Settings.BankRateVolatility>
+  <VTEHub.TabMarket>商城</VTEHub.TabMarket>
+  <VTEHub.Market.NoData>商城组件尚未初始化。</VTEHub.Market.NoData>
+  <VTEHub.Market.Disabled>在线商城已关闭，可在 Mod 设置中开启。</VTEHub.Market.Disabled>
+  <VTEHub.Market.NoBank>当前没有可用的银行。</VTEHub.Market.NoBank>
+  <VTEHub.Market.Bank>银行：</VTEHub.Market.Bank>
+  <VTEHub.Market.Balance>余额：{0}</VTEHub.Market.Balance>
+  <VTEHub.Market.RefreshIn>下次刷新：{0} 天后</VTEHub.Market.RefreshIn>
+  <VTEHub.Market.ShippingHint>运费为货值 50%，最低 100 银；下单后 2 个游戏日到货；每 15 天刷新挂单。</VTEHub.Market.ShippingHint>
+  <VTEHub.Market.Quantity>数量</VTEHub.Market.Quantity>
+  <VTEHub.Market.Item>商品</VTEHub.Market.Item>
+  <VTEHub.Market.Stock>库存</VTEHub.Market.Stock>
+  <VTEHub.Market.UnitPrice>单价</VTEHub.Market.UnitPrice>
+  <VTEHub.Market.Total>总价</VTEHub.Market.Total>
+  <VTEHub.Market.Buy>购买</VTEHub.Market.Buy>
+  <VTEHub.Market.NoListings>这家公司暂时没有挂单。</VTEHub.Market.NoListings>
+  <VTEHub.Market.Orders>我的订单</VTEHub.Market.Orders>
+  <VTEHub.Market.NoOrders>暂无订单。</VTEHub.Market.NoOrders>
+  <VTEHub.Market.Today>今天到货</VTEHub.Market.Today>
+  <VTEHub.Market.DaysLeft>{0} 天后</VTEHub.Market.DaysLeft>
+  <VTEHub.Market.NotEnoughSilver>银行余额不足，无法支付货款和运费。</VTEHub.Market.NotEnoughSilver>
+  <VTEHub.Market.Failed>下单失败。</VTEHub.Market.Failed>
+  <VTEHub.Market.Ordered>已下单：{0} x{1}，支付 {2}，预计第 {3} 天到货。</VTEHub.Market.Ordered>
+  <VTEHub.Market.Delivered>订单已送达：{0} x{1}</VTEHub.Market.Delivered>
+  <VTEHub.Settings.EnableMarketplace>启用在线商城</VTEHub.Settings.EnableMarketplace>
+</LanguageData>

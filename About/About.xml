@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>VTE 贸易中心</name>
+  <author>Local</author>
+  <packageId>lqy.vte.tradinghub</packageId>
+  <modVersion>1.4.1</modVersion>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VanillaTradingExpanded</packageId>
+      <displayName>Vanilla Trading Expanded</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2785616901</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>VanillaExpanded.VanillaTradingExpanded</li>
+  </loadAfter>
+  <description>把 VTE 的市场价格、新闻、股票、合约和银行合并成一个「贸易中心」窗口，并在股票部分增加按 5/10/20 日聚合的 K 线图。
+
+- 选中交易终端会多出一个「打开贸易中心」按钮，自动选择社交最好的殖民者，不需要让小人跑去终端。
+- 右键终端也会多一个「打开贸易中心」选项。
+- 银行页可以在派系银行之间切换。
+- K 线使用 VTE 现有的每日收盘价聚合：开盘=区间首日，收盘=区间末日，最高/最低=区间极值，不是日内 OHLC。
+- v1.1 新增「模型」页签：给每家公司一个由产能、库存、销量和商品价格指数驱动的内在价值，价格向内在价值回复，并带 GARCH 波动聚集、小概率跳跃和每日涨跌幅限制。
+- 每 15 个游戏日（1 quadrum）结算一次季度财报：营收 = 已售产量 × VTE 动态商品价，成本 = 实际产出 × 单位成本 + 库存损耗；财报超预期/不及预期会修正内在价值，持股或关注新闻的公司会收到提示。
+- 贸易中心新增「商城」页：按 VTE 轨道公司的贸易类型生成挂单，商品价格跟随 VTE 行情；用选中的 VTE 银行余额支付，运费为货值 50%（最低 100 银），下单后 2 个游戏日由空投仓送达，挂单每 15 天刷新。
+- 银行存取款手续费改为 0%~20% 曲线：好感 -100 为 20%，0 为 10%，50 为 4%，80 及以上为 0%。
+- 银行存款现在按日结息并复利入账，年化利率围绕全局基准利率波动，派系好感决定银行利差；新贷款按政策利率浮动并设有高于存款利率的下限，避免借低存高。Mod 设置里可以调整基准利率、波动幅度或关闭存款利息。
+- 公司现在有固定运营成本和需求/成本冲击，商品价格低迷或需求萎缩时会真实亏损；Mod 设置里的「经营压力」可以整体放大或关闭这些风险（默认 100%）。
+- 股票模型有自己的开关和参数，默认开启；可在 Mod 设置里调整波动倍率、均值回复强度和单日涨跌幅上限。
+- 模型状态存在独立的 GameComponent 中，不改 VTE 的公司存档字段；删除本 Mod 不会损坏 VTE 存档。
+</description>
+</ModMetaData>

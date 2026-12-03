@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <VTEHub.OpenHub>Open Trading Hub</VTEHub.OpenHub>
+  <VTEHub.OpenHubDesc>Open the combined prices, news, stocks, candlestick, contracts and bank interface.</VTEHub.OpenHubDesc>
+  <VTEHub.NoNegotiator>No available negotiator: you need a colonist who can speak and reach the terminal.</VTEHub.NoNegotiator>
+  <VTEHub.TerminalUnusable>The terminal is currently unusable (no power, solar flare, or unreachable).</VTEHub.TerminalUnusable>
+  <VTEHub.TabPrices>Prices</VTEHub.TabPrices>
+  <VTEHub.TabNews>News</VTEHub.TabNews>
+  <VTEHub.TabStocks>Stocks</VTEHub.TabStocks>
+  <VTEHub.TabCandles>Candles</VTEHub.TabCandles>
+  <VTEHub.TabContracts>Contracts</VTEHub.TabContracts>
+  <VTEHub.TabBank>Bank</VTEHub.TabBank>
+  <VTEHub.TabModel>Model</VTEHub.TabModel>
+  <VTEHub.ModelDisabled>The stock model is disabled. Enable it in mod settings.</VTEHub.ModelDisabled>
+  <VTEHub.ModelNoData>The stock model component is not initialized yet.</VTEHub.ModelNoData>
+  <VTEHub.ModelCompany>Company</VTEHub.ModelCompany>
+  <VTEHub.ModelPrice>Price</VTEHub.ModelPrice>
+  <VTEHub.ModelAnchor>Fair value</VTEHub.ModelAnchor>
+  <VTEHub.ModelDeviation>Deviation</VTEHub.ModelDeviation>
+  <VTEHub.ModelVolatility>Daily vol</VTEHub.ModelVolatility>
+  <VTEHub.ModelInventory>Inventory</VTEHub.ModelInventory>
+  <VTEHub.ModelStatus>Status</VTEHub.ModelStatus>
+  <VTEHub.ModelLimitUp>Limit up</VTEHub.ModelLimitUp>
+  <VTEHub.ModelLimitDown>Limit down</VTEHub.ModelLimitDown>
+  <VTEHub.ModelNormal>Normal</VTEHub.ModelNormal>
+  <VTEHub.ModelQuarterRevenue>QTD revenue</VTEHub.ModelQuarterRevenue>
+  <VTEHub.ModelQuarterProfit>QTD profit</VTEHub.ModelQuarterProfit>
+  <VTEHub.LastReportTip>Last quarter {0}: revenue {1}, profit {2}, surprise {3}%</VTEHub.LastReportTip>
+  <VTEHub.QuarterReport>{0} quarter {1} report: revenue {2}, profit {3}</VTEHub.QuarterReport>
+  <VTEHub.Settings.EnableModel>Enable stock price model</VTEHub.Settings.EnableModel>
+  <VTEHub.Settings.Volatility>Volatility scale</VTEHub.Settings.Volatility>
+  <VTEHub.Settings.Reversion>Mean reversion strength</VTEHub.Settings.Reversion>
+  <VTEHub.Settings.PriceLimit>Daily price limit</VTEHub.Settings.PriceLimit>
+  <VTEHub.Settings.OperatingPressure>Operating pressure (higher = more losses)</VTEHub.Settings.OperatingPressure>
+  <VTEHub.Settings.Reset>Reset to defaults</VTEHub.Settings.Reset>
+  <VTEHub.NoBanks>No faction banks are available.</VTEHub.NoBanks>
+  <VTEHub.NoCompanies>No companies on the stock market yet.</VTEHub.NoCompanies>
+  <VTEHub.NoData>Not enough price history to draw candles for this company.</VTEHub.NoData>
+  <VTEHub.CandleTitle>{0} Candles ({1}-day aggregation)</VTEHub.CandleTitle>
+  <VTEHub.Span5>5d</VTEHub.Span5>
+  <VTEHub.Span10>10d</VTEHub.Span10>
+  <VTEHub.Span20>20d</VTEHub.Span20>
+  <VTEHub.BankSelector>Select bank:</VTEHub.BankSelector>
+
+  <VTEHub.BankInterestLine>Deposit rate {0}%/yr | yesterday's interest {1} silver</VTEHub.BankInterestLine>
+  <VTEHub.BankInterestDisabled>Deposit interest is disabled</VTEHub.BankInterestDisabled>
+  <VTEHub.BankInterestNoData>Interest component is not initialized</VTEHub.BankInterestNoData>
+  <VTEHub.Settings.EnableBankInterest>Enable deposit interest</VTEHub.Settings.EnableBankInterest>
+  <VTEHub.Settings.BankBaseRate>Policy annual rate</VTEHub.Settings.BankBaseRate>
+  <VTEHub.Settings.BankRateVolatility>Rate volatility</VTEHub.Settings.BankRateVolatility>
+  <VTEHub.TabMarket>Market</VTEHub.TabMarket>
+  <VTEHub.Market.NoData>The marketplace component is not initialized.</VTEHub.Market.NoData>
+  <VTEHub.Market.Disabled>The online marketplace is disabled. Enable it in mod settings.</VTEHub.Market.Disabled>
+  <VTEHub.Market.NoBank>No bank is available.</VTEHub.Market.NoBank>
+  <VTEHub.Market.Bank>Bank: </VTEHub.Market.Bank>
+  <VTEHub.Market.Balance>Balance: {0}</VTEHub.Market.Balance>
+  <VTEHub.Market.RefreshIn>Next refresh in {0} days</VTEHub.Market.RefreshIn>
+  <VTEHub.Market.ShippingHint>Shipping is 50% of goods value, minimum 100 silver; delivery takes 2 game days; stock refreshes every 15 days.</VTEHub.Market.ShippingHint>
+  <VTEHub.Market.Quantity>Qty</VTEHub.Market.Quantity>
+  <VTEHub.Market.Item>Item</VTEHub.Market.Item>
+  <VTEHub.Market.Stock>Stock</VTEHub.Market.Stock>
+  <VTEHub.Market.UnitPrice>Unit price</VTEHub.Market.UnitPrice>
+  <VTEHub.Market.Total>Total</VTEHub.Market.Total>
+  <VTEHub.Market.Buy>Buy</VTEHub.Market.Buy>
+  <VTEHub.Market.NoListings>This company has no listings right now.</VTEHub.Market.NoListings>
+  <VTEHub.Market.Orders>My orders</VTEHub.Market.Orders>
+  <VTEHub.Market.NoOrders>No orders.</VTEHub.Market.NoOrders>
+  <VTEHub.Market.Today>Arrives today</VTEHub.Market.Today>
+  <VTEHub.Market.DaysLeft>In {0} days</VTEHub.Market.DaysLeft>
+  <VTEHub.Market.NotEnoughSilver>Not enough silver in the bank to cover goods and shipping.</VTEHub.Market.NotEnoughSilver>
+  <VTEHub.Market.Failed>Order failed.</VTEHub.Market.Failed>
+  <VTEHub.Market.Ordered>Ordered {0} x{1}, paid {2}, arriving on day {3}.</VTEHub.Market.Ordered>
+  <VTEHub.Market.Delivered>Order delivered: {0} x{1}</VTEHub.Market.Delivered>
+  <VTEHub.Settings.EnableMarketplace>Enable online marketplace</VTEHub.Settings.EnableMarketplace>
+</LanguageData>
