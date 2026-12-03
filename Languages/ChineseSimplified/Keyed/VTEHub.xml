@@ -27,6 +27,7 @@
   <VTEHub.LastReportTip>上季（第 {0} 季度）：营收 {1}，利润 {2}，超预期 {3}%</VTEHub.LastReportTip>
   <VTEHub.QuarterReport>{0} 第 {1} 季度财报：营收 {2}，利润 {3}</VTEHub.QuarterReport>
   <VTEHub.Settings.EnableModel>启用股票价格模型</VTEHub.Settings.EnableModel>
+  <VTEHub.Settings.InvestorCsv>导出规则投资者 CSV</VTEHub.Settings.InvestorCsv>
   <VTEHub.Settings.Volatility>波动倍率</VTEHub.Settings.Volatility>
   <VTEHub.Settings.Reversion>均值回复强度</VTEHub.Settings.Reversion>
   <VTEHub.Settings.PriceLimit>单日涨跌幅上限</VTEHub.Settings.PriceLimit>

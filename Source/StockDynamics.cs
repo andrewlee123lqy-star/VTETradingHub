@@ -478,6 +478,11 @@ namespace VTEHub
                 if (company == null) continue;
                 StockDynamicsComponent.Instance.ApplyDaily(company, day);
             }
+
+            // 全部公司收盘价和估值更新完成后，才使用同一批报价结算代理交易。
+            Game game = Current.Game;
+            AIInvestorComponent investors = game == null ? null : game.GetComponent<AIInvestorComponent>();
+            if (investors != null) investors.SettleAfterMarket(day, manager.companies, StockDynamicsComponent.Instance);
         }
     }
 }

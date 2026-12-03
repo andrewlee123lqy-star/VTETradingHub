@@ -27,6 +27,7 @@
   <VTEHub.LastReportTip>Last quarter {0}: revenue {1}, profit {2}, surprise {3}%</VTEHub.LastReportTip>
   <VTEHub.QuarterReport>{0} quarter {1} report: revenue {2}, profit {3}</VTEHub.QuarterReport>
   <VTEHub.Settings.EnableModel>Enable stock price model</VTEHub.Settings.EnableModel>
+  <VTEHub.Settings.InvestorCsv>Export rule-based investor CSV</VTEHub.Settings.InvestorCsv>
   <VTEHub.Settings.Volatility>Volatility scale</VTEHub.Settings.Volatility>
   <VTEHub.Settings.Reversion>Mean reversion strength</VTEHub.Settings.Reversion>
   <VTEHub.Settings.PriceLimit>Daily price limit</VTEHub.Settings.PriceLimit>

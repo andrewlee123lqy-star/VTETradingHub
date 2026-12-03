@@ -3,7 +3,7 @@
   <name>VTE 贸易中心</name>
   <author>Local</author>
   <packageId>lqy.vte.tradinghub</packageId>
-  <modVersion>1.8.0</modVersion>
+  <modVersion>1.9.0</modVersion>
   <supportedVersions>
     <li>1.6</li>
   </supportedVersions>
@@ -40,7 +40,8 @@
 - 银行存取款手续费改为 0%~20% 曲线：好感 -100 为 20%，0 为 10%，50 为 4%，80 及以上为 0%。
 - 银行存款现在按日结息并复利入账，年化利率围绕全局基准利率波动，派系好感决定银行利差；新贷款按政策利率浮动并设有高于存款利率的下限，避免借低存高。Mod 设置里可以调整基准利率、波动幅度或关闭存款利息。
 - 公司现在有固定运营成本和需求/成本冲击，商品价格低迷或需求萎缩时会真实亏损；Mod 设置里的「经营压力」可以整体放大或关闭这些风险（默认 100%）。
-- 股票模型有自己的开关和参数，默认开启；可在 Mod 设置里调整波动倍率、均值回复强度和单日涨跌幅上限。
+- 股票模型默认开启，可在 Mod 设置调整波动倍率、均值回复强度和单日涨跌幅上限。
+- 规则投资者在股市日结后按估值进行虚拟交易，使用独立的现金及持仓账本。可在 Mod 设置关闭 CSV 导出。
 - 模型状态存在独立的 GameComponent 中，不改 VTE 的公司存档字段；删除本 Mod 不会损坏 VTE 存档。
 </description>
 </ModMetaData>

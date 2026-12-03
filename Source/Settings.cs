@@ -7,6 +7,7 @@ namespace VTEHub
     public class VTEHubSettings : ModSettings
     {
         public bool enableStockModel = true;
+        public bool exportInvestorCsv = true;
         public float volatilityScale = 1f;
         public float reversionStrength = 0.02f;
         public float priceLimit = 0.10f;
@@ -23,6 +24,7 @@ namespace VTEHub
         {
             base.ExposeData();
             Scribe_Values.Look(ref enableStockModel, "enableStockModel", true);
+            Scribe_Values.Look(ref exportInvestorCsv, "exportInvestorCsv", true);
             Scribe_Values.Look(ref volatilityScale, "volatilityScale", 1f);
             Scribe_Values.Look(ref reversionStrength, "reversionStrength", 0.02f);
             Scribe_Values.Look(ref priceLimit, "priceLimit", 0.10f);
@@ -49,6 +51,11 @@ namespace VTEHub
         public static bool StockModelEnabled
         {
             get { return Settings == null || Settings.enableStockModel; }
+        }
+
+        public static bool InvestorCsvEnabled
+        {
+            get { return Settings == null || Settings.exportInvestorCsv; }
         }
 
         public static float VolatilityScale
@@ -122,6 +129,7 @@ namespace VTEHub
                 Settings.volatilityScale = list.Slider(Settings.volatilityScale, 0.25f, 3f);
                 list.Label("VTEHub.Settings.Reversion".Translate() + " " + Settings.reversionStrength.ToString("0.000"));
                 Settings.reversionStrength = list.Slider(Settings.reversionStrength, 0f, 0.2f);
+                list.CheckboxLabeled("VTEHub.Settings.InvestorCsv".Translate(), ref Settings.exportInvestorCsv);
                 list.Label("VTEHub.Settings.PriceLimit".Translate() + " " + Settings.priceLimit.ToStringPercent());
                 Settings.priceLimit = list.Slider(Settings.priceLimit, 0.01f, 0.5f);
                 list.Label("VTEHub.Settings.OperatingPressure".Translate() + " " + Settings.operatingPressure.ToStringPercent());
@@ -150,6 +158,7 @@ namespace VTEHub
             if (list.ButtonText("VTEHub.Settings.Reset".Translate()))
             {
                 Settings.enableStockModel = true;
+                Settings.exportInvestorCsv = true;
                 Settings.volatilityScale = 1f;
                 Settings.reversionStrength = 0.02f;
                 Settings.priceLimit = 0.10f;
