@@ -54,7 +54,7 @@
   <VTEHub.Market.Bank>银行：</VTEHub.Market.Bank>
   <VTEHub.Market.Balance>余额：{0}</VTEHub.Market.Balance>
   <VTEHub.Market.RefreshIn>下次刷新：{0} 天后</VTEHub.Market.RefreshIn>
-  <VTEHub.Market.ShippingHint>运费为货值 50%，最低 100 银；下单后 2 个游戏日到货；每 15 天刷新挂单。</VTEHub.Market.ShippingHint>
+  <VTEHub.Market.ShippingHint>运费随物流指数、燃油价格和派系好感浮动，最低 100 银；到货 1~5 天，有概率丢件；丢件全额赔付货值。</VTEHub.Market.ShippingHint>
   <VTEHub.Market.Quantity>数量</VTEHub.Market.Quantity>
   <VTEHub.Market.Item>商品</VTEHub.Market.Item>
   <VTEHub.Market.Stock>库存</VTEHub.Market.Stock>
@@ -68,7 +68,7 @@
   <VTEHub.Market.DaysLeft>{0} 天后</VTEHub.Market.DaysLeft>
   <VTEHub.Market.NotEnoughSilver>银行余额不足，无法支付货款和运费。</VTEHub.Market.NotEnoughSilver>
   <VTEHub.Market.Failed>下单失败。</VTEHub.Market.Failed>
-  <VTEHub.Market.Ordered>已下单：{0} x{1}，支付 {2}，预计第 {3} 天到货。</VTEHub.Market.Ordered>
+  <VTEHub.Market.Ordered>已下单：{0} x{1}，支付 {2}，预计 {3}~{4} 天到货。</VTEHub.Market.Ordered>
   <VTEHub.Market.Delivered>订单已送达：{0} x{1}</VTEHub.Market.Delivered>
   <VTEHub.Settings.EnableMarketplace>启用在线商城</VTEHub.Settings.EnableMarketplace>
   <VTEHub.TabStocksKline>股票/K线</VTEHub.TabStocksKline>
@@ -102,4 +102,10 @@
   <VTEHub.Stock.ProfitPct>收益率</VTEHub.Stock.ProfitPct>
   <VTEHub.Stock.Trade>交易</VTEHub.Stock.Trade>
   <VTEHub.Stock.NoHoldings>暂无持仓。</VTEHub.Stock.NoHoldings>
+  <VTEHub.Market.Logistics>物流指数 {0}｜当前运费约 {1}%｜预计 {2}~{3} 天</VTEHub.Market.Logistics>
+  <VTEHub.Market.DaysRange>预计 {0}~{1} 天</VTEHub.Market.DaysRange>
+  <VTEHub.Market.Lost>订单丢失：{0} x{1}，已赔付 {2} 银</VTEHub.Market.Lost>
+  <VTEHub.Settings.MarketBaseShipping>基础运费率</VTEHub.Settings.MarketBaseShipping>
+  <VTEHub.Settings.MarketLogisticsVolatility>物流波动</VTEHub.Settings.MarketLogisticsVolatility>
+  <VTEHub.Settings.MarketLossChance>基础丢件率</VTEHub.Settings.MarketLossChance>
 </LanguageData>

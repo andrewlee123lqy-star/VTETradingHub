@@ -54,7 +54,7 @@
   <VTEHub.Market.Bank>Bank: </VTEHub.Market.Bank>
   <VTEHub.Market.Balance>Balance: {0}</VTEHub.Market.Balance>
   <VTEHub.Market.RefreshIn>Next refresh in {0} days</VTEHub.Market.RefreshIn>
-  <VTEHub.Market.ShippingHint>Shipping is 50% of goods value, minimum 100 silver; delivery takes 2 game days; stock refreshes every 15 days.</VTEHub.Market.ShippingHint>
+  <VTEHub.Market.ShippingHint>Shipping fluctuates with the logistics index, chemfuel price and faction goodwill, minimum 100 silver; delivery takes 1-5 days and packages can be lost; lost packages refund the goods value.</VTEHub.Market.ShippingHint>
   <VTEHub.Market.Quantity>Qty</VTEHub.Market.Quantity>
   <VTEHub.Market.Item>Item</VTEHub.Market.Item>
   <VTEHub.Market.Stock>Stock</VTEHub.Market.Stock>
@@ -68,7 +68,7 @@
   <VTEHub.Market.DaysLeft>In {0} days</VTEHub.Market.DaysLeft>
   <VTEHub.Market.NotEnoughSilver>Not enough silver in the bank to cover goods and shipping.</VTEHub.Market.NotEnoughSilver>
   <VTEHub.Market.Failed>Order failed.</VTEHub.Market.Failed>
-  <VTEHub.Market.Ordered>Ordered {0} x{1}, paid {2}, arriving on day {3}.</VTEHub.Market.Ordered>
+  <VTEHub.Market.Ordered>Ordered {0} x{1}, paid {2}, arriving in {3}-{4} days.</VTEHub.Market.Ordered>
   <VTEHub.Market.Delivered>Order delivered: {0} x{1}</VTEHub.Market.Delivered>
   <VTEHub.Settings.EnableMarketplace>Enable online marketplace</VTEHub.Settings.EnableMarketplace>
   <VTEHub.TabStocksKline>Stocks/K-line</VTEHub.TabStocksKline>
@@ -102,4 +102,10 @@
   <VTEHub.Stock.ProfitPct>Return</VTEHub.Stock.ProfitPct>
   <VTEHub.Stock.Trade>Trade</VTEHub.Stock.Trade>
   <VTEHub.Stock.NoHoldings>No holdings.</VTEHub.Stock.NoHoldings>
+  <VTEHub.Market.Logistics>Logistics index {0} | current shipping ~{1}% | ETA {2}-{3} days</VTEHub.Market.Logistics>
+  <VTEHub.Market.DaysRange>ETA {0}-{1} days</VTEHub.Market.DaysRange>
+  <VTEHub.Market.Lost>Package lost: {0} x{1}; refunded {2} silver</VTEHub.Market.Lost>
+  <VTEHub.Settings.MarketBaseShipping>Base shipping rate</VTEHub.Settings.MarketBaseShipping>
+  <VTEHub.Settings.MarketLogisticsVolatility>Logistics volatility</VTEHub.Settings.MarketLogisticsVolatility>
+  <VTEHub.Settings.MarketLossChance>Base loss chance</VTEHub.Settings.MarketLossChance>
 </LanguageData>

@@ -15,6 +15,9 @@ namespace VTEHub
         public float bankBaseRate = 0.16f;
         public float bankRateVolatility = 1f;
         public bool enableMarketplace = true;
+        public float marketBaseShipping = 0.5f;
+        public float marketLogisticsVolatility = 1f;
+        public float marketLossChance = 0.05f;
 
         public override void ExposeData()
         {
@@ -28,6 +31,9 @@ namespace VTEHub
             Scribe_Values.Look(ref bankBaseRate, "bankBaseRate", 0.16f);
             Scribe_Values.Look(ref bankRateVolatility, "bankRateVolatility", 1f);
             Scribe_Values.Look(ref enableMarketplace, "enableMarketplace", true);
+            Scribe_Values.Look(ref marketBaseShipping, "marketBaseShipping", 0.5f);
+            Scribe_Values.Look(ref marketLogisticsVolatility, "marketLogisticsVolatility", 1f);
+            Scribe_Values.Look(ref marketLossChance, "marketLossChance", 0.05f);
         }
     }
 
@@ -85,6 +91,21 @@ namespace VTEHub
             get { return Settings == null || Settings.enableMarketplace; }
         }
 
+        public static float MarketBaseShipping
+        {
+            get { return Settings == null ? 0.5f : Mathf.Clamp(Settings.marketBaseShipping, 0.25f, 0.8f); }
+        }
+
+        public static float MarketLogisticsVolatility
+        {
+            get { return Settings == null ? 1f : Mathf.Clamp(Settings.marketLogisticsVolatility, 0f, 2f); }
+        }
+
+        public static float MarketLossChance
+        {
+            get { return Settings == null ? 0.05f : Mathf.Clamp(Settings.marketLossChance, 0f, 0.2f); }
+        }
+
         public override string SettingsCategory()
         {
             return "VTE 贸易中心";
@@ -117,6 +138,15 @@ namespace VTEHub
             }
             list.GapLine();
             list.CheckboxLabeled("VTEHub.Settings.EnableMarketplace".Translate(), ref Settings.enableMarketplace);
+            if (Settings.enableMarketplace)
+            {
+                list.Label("VTEHub.Settings.MarketBaseShipping".Translate() + " " + Settings.marketBaseShipping.ToStringPercent());
+                Settings.marketBaseShipping = list.Slider(Settings.marketBaseShipping, 0.25f, 0.8f);
+                list.Label("VTEHub.Settings.MarketLogisticsVolatility".Translate() + " " + Settings.marketLogisticsVolatility.ToStringPercent());
+                Settings.marketLogisticsVolatility = list.Slider(Settings.marketLogisticsVolatility, 0f, 2f);
+                list.Label("VTEHub.Settings.MarketLossChance".Translate() + " " + Settings.marketLossChance.ToStringPercent());
+                Settings.marketLossChance = list.Slider(Settings.marketLossChance, 0f, 0.2f);
+            }
             if (list.ButtonText("VTEHub.Settings.Reset".Translate()))
             {
                 Settings.enableStockModel = true;
@@ -128,6 +158,9 @@ namespace VTEHub
                 Settings.bankBaseRate = 0.16f;
                 Settings.bankRateVolatility = 1f;
                 Settings.enableMarketplace = true;
+                Settings.marketBaseShipping = 0.5f;
+                Settings.marketLogisticsVolatility = 1f;
+                Settings.marketLossChance = 0.05f;
             }
             list.End();
         }

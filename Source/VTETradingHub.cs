@@ -343,6 +343,14 @@ namespace VTEHub
                 Widgets.EndScrollView();
 
                 Company company = list[marketCompanyIndex];
+                int etaMin, etaMax;
+                comp.DeliveryRange(out etaMin, out etaMax);
+                Widgets.Label(new Rect(760f, 28f, 430f, 20f),
+                    "VTEHub.Market.Logistics".Translate(
+                        comp.logisticsIndex.ToString("F2"),
+                        (comp.ShippingRateFor(company) * 100f).ToString("F0"),
+                        etaMin.ToString(),
+                        etaMax.ToString()));
                 Widgets.Label(new Rect(262f, 40f, 700f, 24f), company.name);
                 Widgets.Label(new Rect(262f, 64f, 900f, 20f), "VTEHub.Market.ShippingHint".Translate());
 
@@ -384,7 +392,7 @@ namespace VTEHub
 
                     int qty = Mathf.Clamp(marketBuyQty, 1, listing.thing.stackCount);
                     int subtotal = Mathf.CeilToInt(listing.unitPrice * qty);
-                    int shipping = Mathf.Max(100, Mathf.CeilToInt(subtotal * 0.5f));
+                    int shipping = comp.ShippingCost(company, subtotal);
                     int total = subtotal + shipping;
                     Widgets.Label(new Rect(450f, y, 100f, 26f), total.ToStringMoney());
 
@@ -414,11 +422,14 @@ namespace VTEHub
                 {
                     MarketOrder order = comp.orders[i];
                     if (order == null || order.thing == null) continue;
-                    int eta = Mathf.Max(0, order.deliverDay - day);
+                    int orderMinDays = Mathf.Max(0, order.deliverDayMin - day);
+                    int orderMaxDays = Mathf.Max(0, order.deliverDayMax - day);
                     string line = order.thing.LabelCap + " x" + order.thing.stackCount + " — " + order.companyName;
                     Widgets.Label(new Rect(0f, i * 26f, 500f, 24f), line);
-                    Widgets.Label(new Rect(500f, i * 26f, 200f, 24f),
-                        eta <= 0 ? "VTEHub.Market.Today".Translate() : "VTEHub.Market.DaysLeft".Translate(eta.ToString()));
+                    Widgets.Label(new Rect(500f, i * 26f, 220f, 24f),
+                        orderMaxDays <= 0
+                            ? "VTEHub.Market.Today".Translate()
+                            : "VTEHub.Market.DaysRange".Translate(orderMinDays.ToString(), orderMaxDays.ToString()));
                 }
                 Widgets.EndScrollView();
             }
