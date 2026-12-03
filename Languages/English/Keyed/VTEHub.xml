@@ -89,4 +89,17 @@
   <VTEHub.ModelFair>Fair</VTEHub.ModelFair>
   <VTEHub.ModelOverpriced>Overvalued</VTEHub.ModelOverpriced>
   <VTEHub.ModelValuationTip>Estimated from the operating model with roughly +/-10% to 25% error. Inside the range is considered fair; this is not a guarantee.</VTEHub.ModelValuationTip>
+  <VTEHub.Stock.ViewTrade>Trade</VTEHub.Stock.ViewTrade>
+  <VTEHub.Stock.ViewHoldings>My holdings</VTEHub.Stock.ViewHoldings>
+  <VTEHub.Stock.PortfolioSummary>Value {0} | Cost {1} | P/L {2} | Return {3} | Cash {4}</VTEHub.Stock.PortfolioSummary>
+  <VTEHub.Stock.PortfolioCompany>Company</VTEHub.Stock.PortfolioCompany>
+  <VTEHub.Stock.Held>Held</VTEHub.Stock.Held>
+  <VTEHub.Stock.AvgCost>Avg cost</VTEHub.Stock.AvgCost>
+  <VTEHub.Stock.Price>Price</VTEHub.Stock.Price>
+  <VTEHub.Stock.Value>Value</VTEHub.Stock.Value>
+  <VTEHub.Stock.Allocation>Weight</VTEHub.Stock.Allocation>
+  <VTEHub.Stock.Profit>P/L</VTEHub.Stock.Profit>
+  <VTEHub.Stock.ProfitPct>Return</VTEHub.Stock.ProfitPct>
+  <VTEHub.Stock.Trade>Trade</VTEHub.Stock.Trade>
+  <VTEHub.Stock.NoHoldings>No holdings.</VTEHub.Stock.NoHoldings>
 </LanguageData>

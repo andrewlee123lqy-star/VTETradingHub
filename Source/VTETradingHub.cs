@@ -125,6 +125,8 @@ namespace VTEHub
         private int stockQty = 1;
         private string stockQtyBuffer;
         private string stockMessage;
+        private int stockSubView;
+        private Vector2 stockHoldingsScroll;
 
         public Window_TradingHub(Building_TradingTerminal terminal, Pawn negotiator)
         {
@@ -581,6 +583,18 @@ namespace VTEHub
                 return;
             }
 
+            if (stockSubView == 0) Widgets.DrawHighlight(new Rect(0f, 0f, 90f, 30f));
+            else Widgets.DrawHighlight(new Rect(95f, 0f, 120f, 30f));
+            if (Widgets.ButtonText(new Rect(0f, 0f, 90f, 30f), "VTEHub.Stock.ViewTrade".Translate())) stockSubView = 0;
+            if (Widgets.ButtonText(new Rect(95f, 0f, 120f, 30f), "VTEHub.Stock.ViewHoldings".Translate())) stockSubView = 1;
+
+            Rect body = new Rect(0f, 36f, rect.width, rect.height - 36f);
+            if (stockSubView == 0) DrawStockTradeView(body);
+            else DrawHoldingsView(body);
+        }
+
+        private void DrawStockTradeView(Rect rect)
+        {
             if (companyIndex < 0 || companyIndex >= companies.Count) companyIndex = 0;
             Company company = companies[companyIndex];
 
@@ -597,7 +611,7 @@ namespace VTEHub
             Widgets.EndScrollView();
 
             float rightX = 258f;
-            float chartHeight = Mathf.Min(420f, rect.height * 0.48f);
+            float chartHeight = Mathf.Min(400f, rect.height * 0.46f);
             int[] spans = new int[] { 5, 10, 20 };
             string[] spanLabels = new string[] { "VTEHub.Span5".Translate(), "VTEHub.Span10".Translate(), "VTEHub.Span20".Translate() };
             for (int i = 0; i < spans.Length; i++)
@@ -611,6 +625,89 @@ namespace VTEHub
 
             Rect tradeRect = new Rect(rightX, chartHeight + 10f, rect.width - rightX, rect.height - chartHeight - 12f);
             DrawStockTradePanel(tradeRect, company);
+        }
+
+        private void DrawHoldingsView(Rect rect)
+        {
+            float totalValue = 0f;
+            float totalCost = 0f;
+            int holdings = 0;
+            for (int i = 0; i < companies.Count; i++)
+            {
+                Company c = companies[i];
+                if (c == null || c.sharesHeldByPlayer == null || c.sharesHeldByPlayer.Count == 0) continue;
+                holdings++;
+                totalValue += c.currentValue * c.sharesHeldByPlayer.Count;
+                for (int j = 0; j < c.sharesHeldByPlayer.Count; j++) totalCost += c.sharesHeldByPlayer[j].valueBought;
+            }
+            float totalProfit = totalValue - totalCost;
+            float totalPct = totalCost > 0f ? totalProfit / totalCost * 100f : 0f;
+            Bank bank = GetStockBank();
+            int cash = bank == null ? 0 : bank.DepositAmount;
+
+            Widgets.Label(new Rect(0f, 0f, 900f, 24f),
+                "VTEHub.Stock.PortfolioSummary".Translate(
+                    Mathf.RoundToInt(totalValue).ToStringMoney(),
+                    Mathf.RoundToInt(totalCost).ToStringMoney(),
+                    Mathf.RoundToInt(totalProfit).ToStringMoney(),
+                    totalPct.ToString("+0.0;-0.0;0.0") + "%",
+                    cash.ToStringMoney()));
+
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(8f, 34f, 290f, 20f), "VTEHub.Stock.PortfolioCompany".Translate());
+            Widgets.Label(new Rect(300f, 34f, 65f, 20f), "VTEHub.Stock.Held".Translate());
+            Widgets.Label(new Rect(370f, 34f, 75f, 20f), "VTEHub.Stock.AvgCost".Translate());
+            Widgets.Label(new Rect(450f, 34f, 75f, 20f), "VTEHub.Stock.Price".Translate());
+            Widgets.Label(new Rect(530f, 34f, 110f, 20f), "VTEHub.Stock.Value".Translate());
+            Widgets.Label(new Rect(645f, 34f, 60f, 20f), "VTEHub.Stock.Allocation".Translate());
+            Widgets.Label(new Rect(710f, 34f, 110f, 20f), "VTEHub.Stock.Profit".Translate());
+            Widgets.Label(new Rect(835f, 34f, 80f, 20f), "VTEHub.Stock.ProfitPct".Translate());
+            Text.Font = GameFont.Small;
+
+            if (holdings == 0)
+            {
+                Widgets.Label(new Rect(0f, 66f, 500f, 24f), "VTEHub.Stock.NoHoldings".Translate());
+                return;
+            }
+
+            float rowHeight = 28f;
+            Rect scrollView = new Rect(0f, 60f, rect.width, rect.height - 60f);
+            Rect scrollContent = new Rect(0f, 0f, rect.width - 18f, holdings * rowHeight + 4f);
+            Widgets.BeginScrollView(scrollView, ref stockHoldingsScroll, scrollContent);
+            int row = 0;
+            for (int i = 0; i < companies.Count; i++)
+            {
+                Company c = companies[i];
+                if (c == null || c.sharesHeldByPlayer == null || c.sharesHeldByPlayer.Count == 0) continue;
+                int count = c.sharesHeldByPlayer.Count;
+                float cost = 0f;
+                for (int j = 0; j < count; j++) cost += c.sharesHeldByPlayer[j].valueBought;
+                float value = c.currentValue * count;
+                float profit = value - cost;
+                float pct = cost > 0f ? profit / cost * 100f : 0f;
+                float allocation = totalValue > 0f ? value / totalValue * 100f : 0f;
+                float y = row * rowHeight;
+                Rect line = new Rect(0f, y, scrollContent.width, rowHeight);
+                if (row % 2 == 1) Widgets.DrawLightHighlight(line);
+
+                Widgets.Label(new Rect(8f, y, 290f, rowHeight), c.name);
+                Widgets.Label(new Rect(300f, y, 65f, rowHeight), count.ToString());
+                Widgets.Label(new Rect(370f, y, 75f, rowHeight), (cost / count).ToString("F1"));
+                Widgets.Label(new Rect(450f, y, 75f, rowHeight), c.currentValue.ToString("F1"));
+                Widgets.Label(new Rect(530f, y, 110f, rowHeight), Mathf.RoundToInt(value).ToStringMoney());
+                Widgets.Label(new Rect(645f, y, 60f, rowHeight), allocation.ToString("F1") + "%");
+                GUI.color = profit >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
+                Widgets.Label(new Rect(710f, y, 110f, rowHeight), Mathf.RoundToInt(profit).ToStringMoney());
+                Widgets.Label(new Rect(835f, y, 80f, rowHeight), pct.ToString("+0.0;-0.0;0.0") + "%");
+                GUI.color = Color.white;
+                if (Widgets.ButtonText(new Rect(930f, y, 80f, 24f), "VTEHub.Stock.Trade".Translate()))
+                {
+                    companyIndex = i;
+                    stockSubView = 0;
+                }
+                row++;
+            }
+            Widgets.EndScrollView();
         }
 
         private void DrawStockTradePanel(Rect rect, Company company)
