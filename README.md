@@ -7,6 +7,14 @@
 - 依赖：[Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)、[Vanilla Trading Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=2785616901)
 - 加载顺序：Harmony → Vanilla Trading Expanded → VTETradingHub
 
+## 版本号规则
+
+- **第三位**（1.7.x）：修 bug、UI 对齐、文案、数值微调
+- **第二位**（1.x.0）：新增页面、功能模块或新系统
+- **第一位**（x.0.0）：大型重构或不兼容变更
+
+当前 1.7.0 对应“自动补齐粮油轨道公司”这一内容模块；之后的纯修复只递增第三位，例如 1.7.1、1.7.2，直到新增下一个页面/模块才进入 1.8.0。
+
 ## 当前版本状态
 
 1.7.0 是**可编译、可通过 Harmony PatchAll 校验**的开发版本，已包含编译好的 DLL。
