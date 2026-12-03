@@ -465,24 +465,21 @@ namespace VTEHub
         [HarmonyPostfix]
         public static void Postfix()
         {
-            if (!VTEHubMod.StockModelEnabled) return;
-            if (StockDynamicsComponent.Instance == null) return;
             if (Find.TickManager == null) return;
-            if (Find.TickManager.TicksGame % GenDate.TicksPerDay != 0) return;
+            int ticks = Find.TickManager.TicksGame;
+            if (ticks % 250 != 0) return;
             TradingManager manager = TradingManager.Instance;
             if (manager == null || manager.companies == null) return;
-            int day = Find.TickManager.TicksGame / GenDate.TicksPerDay;
-            for (int i = 0; i < manager.companies.Count; i++)
-            {
-                Company company = manager.companies[i];
-                if (company == null) continue;
-                StockDynamicsComponent.Instance.ApplyDaily(company, day);
-            }
 
-            // 全部公司收盘价和估值更新完成后，才使用同一批报价结算代理交易。
-            Game game = Current.Game;
-            AIInvestorComponent investors = game == null ? null : game.GetComponent<AIInvestorComponent>();
-            if (investors != null) investors.SettleAfterMarket(day, manager.companies, StockDynamicsComponent.Instance);
+            // 保留经营模型的日界，交易时段和代理收盘由盘口组件处理。
+            StockDynamicsComponent dynamics = StockDynamicsComponent.Instance;
+            if (ticks % GenDate.TicksPerDay == 0 && VTEHubMod.StockModelEnabled && dynamics != null)
+            {
+                int day = ticks / GenDate.TicksPerDay;
+                foreach (Company company in manager.companies) dynamics.ApplyDaily(company, day);
+            }
+            StockMarketSession market = StockMarketSession.CurrentMarket;
+            if (market != null) market.UpdateSession(manager.companies);
         }
     }
 }

@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using VanillaTradingExpanded;
 using Verse;
 
 namespace VTEHub
@@ -272,21 +271,6 @@ namespace VTEHub
             Scribe_Values.Look(ref lastSettledDay, "lastSettledDay", -1);
             Scribe_Collections.Look(ref accounts, "accounts", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && accounts == null) accounts = new List<AIInvestorAccount>();
-        }
-
-        public void SettleAfterMarket(int day, List<Company> companies, StockDynamicsComponent dynamics)
-        {
-            if (day <= 0 || day <= lastSettledDay) return;
-            List<InvestorQuote> quotes = new List<InvestorQuote>();
-            foreach (Company company in companies)
-            {
-                if (company == null || !TradeExecutor.PositiveFinite(company.currentValue)) continue;
-                StockState state = dynamics.GetState(company);
-                if (state == null || state.lastDay != day || !TradeExecutor.PositiveFinite(state.anchor)) continue;
-                quotes.Add(new InvestorQuote(company.GetUniqueLoadID(), company.currentValue, state.anchor,
-                    Math.Exp(state.lastReturn) - 1d, Math.Sqrt(Math.Max(0f, state.variance)), state.inventory, state.quarterProfit));
-            }
-            SettleDay(day, quotes, VTEHubMod.InvestorCsvEnabled ? GenFilePaths.SaveDataFolderPath : null);
         }
 
         public void SettleDay(int day, List<InvestorQuote> quotes, string saveDataFolder)

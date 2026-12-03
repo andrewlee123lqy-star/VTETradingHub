@@ -109,4 +109,20 @@
   <VTEHub.Settings.MarketBaseShipping>Base shipping rate</VTEHub.Settings.MarketBaseShipping>
   <VTEHub.Settings.MarketLogisticsVolatility>Logistics volatility</VTEHub.Settings.MarketLogisticsVolatility>
   <VTEHub.Settings.MarketLossChance>Base loss chance</VTEHub.Settings.MarketLossChance>
+  <VTEHub.Span1>1 day</VTEHub.Span1>
+  <VTEHub.Book.Open>Open</VTEHub.Book.Open>
+  <VTEHub.Book.Closed>Closed</VTEHub.Book.Closed>
+  <VTEHub.Book.Clock>{0} | Home {1}</VTEHub.Book.Clock>
+  <VTEHub.Book.Depth>Market depth · price, shares</VTEHub.Book.Depth>
+  <VTEHub.Book.NoQuotes>Quotes available 08:00–19:00.</VTEHub.Book.NoQuotes>
+  <VTEHub.Book.Ask>Ask {0}</VTEHub.Book.Ask>
+  <VTEHub.Book.Bid>Bid {0}</VTEHub.Book.Bid>
+  <VTEHub.Book.UseStockPage>Place stock orders through the market depth panel.</VTEHub.Book.UseStockPage>
+  <VTEHub.Book.OrderChanged>Order declined. Check the quote and balance.</VTEHub.Book.OrderChanged>
+  <VTEHub.Book.Thin>Insufficient market depth</VTEHub.Book.Thin>
+  <VTEHub.Book.NoCash>Insufficient cash</VTEHub.Book.NoCash>
+  <VTEHub.Book.NoShares>Insufficient holdings</VTEHub.Book.NoShares>
+  <VTEHub.Book.Estimate>Avg {0} | {1}</VTEHub.Book.Estimate>
+  <VTEHub.Book.NoDaily>Daily candles start at the next full opening.</VTEHub.Book.NoDaily>
+  <VTEHub.Book.Ohlc>O {0}  H {1}  L {2}  C {3}</VTEHub.Book.Ohlc>
 </LanguageData>

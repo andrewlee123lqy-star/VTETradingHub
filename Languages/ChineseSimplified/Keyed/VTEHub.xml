@@ -109,4 +109,20 @@
   <VTEHub.Settings.MarketBaseShipping>基础运费率</VTEHub.Settings.MarketBaseShipping>
   <VTEHub.Settings.MarketLogisticsVolatility>物流波动</VTEHub.Settings.MarketLogisticsVolatility>
   <VTEHub.Settings.MarketLossChance>基础丢件率</VTEHub.Settings.MarketLossChance>
+  <VTEHub.Span1>日 K</VTEHub.Span1>
+  <VTEHub.Book.Open>开市</VTEHub.Book.Open>
+  <VTEHub.Book.Closed>已闭市</VTEHub.Book.Closed>
+  <VTEHub.Book.Clock>{0}｜主基地 {1}</VTEHub.Book.Clock>
+  <VTEHub.Book.Depth>五档盘口 · 银/股、股数</VTEHub.Book.Depth>
+  <VTEHub.Book.NoQuotes>08:00–19:00 提供盘口报价。</VTEHub.Book.NoQuotes>
+  <VTEHub.Book.Ask>卖 {0}</VTEHub.Book.Ask>
+  <VTEHub.Book.Bid>买 {0}</VTEHub.Book.Bid>
+  <VTEHub.Book.UseStockPage>股票订单请通过新的盘口交易页成交。</VTEHub.Book.UseStockPage>
+  <VTEHub.Book.OrderChanged>订单未成交，请重新核对报价和余额。</VTEHub.Book.OrderChanged>
+  <VTEHub.Book.Thin>五档可成交数量不足</VTEHub.Book.Thin>
+  <VTEHub.Book.NoCash>银行余额不足</VTEHub.Book.NoCash>
+  <VTEHub.Book.NoShares>持股不足</VTEHub.Book.NoShares>
+  <VTEHub.Book.Estimate>均价 {0}｜{1}</VTEHub.Book.Estimate>
+  <VTEHub.Book.NoDaily>从下一次完整开盘开始记录日 K。</VTEHub.Book.NoDaily>
+  <VTEHub.Book.Ohlc>开 {0}  高 {1}  低 {2}  收 {3}</VTEHub.Book.Ohlc>
 </LanguageData>

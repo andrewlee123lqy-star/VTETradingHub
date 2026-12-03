@@ -108,7 +108,8 @@ namespace VTEHub
 
         private readonly List<Company> companies;
         private int companyIndex;
-        private int candleSpan = 5;
+        private int candleSpan = 1;
+        private readonly bool stocksOnly;
         private Vector2 companyScroll;
         private Vector2 modelScroll;
 
@@ -128,20 +129,40 @@ namespace VTEHub
         private int stockSubView;
         private Vector2 stockHoldingsScroll;
 
-        public Window_TradingHub(Building_TradingTerminal terminal, Pawn negotiator)
+        internal static void OpenStocks(Building_TradingTerminal terminal, Pawn negotiator)
+        {
+            Window_TradingHub hub = Find.WindowStack.WindowOfType<Window_TradingHub>();
+            if (hub != null)
+            {
+                hub.tab = 2;
+                hub.stockSubView = 0;
+                hub.forcePause = false;
+                return;
+            }
+            Find.WindowStack.Add(new Window_TradingHub(terminal, negotiator, true));
+        }
+
+        public Window_TradingHub(Building_TradingTerminal terminal, Pawn negotiator) : this(terminal, negotiator, false) { }
+
+        private Window_TradingHub(Building_TradingTerminal terminal, Pawn negotiator, bool stocksOnly)
         {
             this.terminal = terminal;
             this.negotiator = negotiator;
-            forcePause = true;
+            this.stocksOnly = stocksOnly;
+            forcePause = !stocksOnly;
+            doCloseX = stocksOnly;
             closeOnClickedOutside = false;
             absorbInputAroundWindow = true;
 
-            prices = new Window_MarketPrices();
-            news = new Window_News();
-            contracts = new Window_Contracts(negotiator);
+            if (!stocksOnly)
+            {
+                prices = new Window_MarketPrices();
+                news = new Window_News();
+                contracts = new Window_Contracts(negotiator);
+            }
 
             bankFactions = TradingManager.Instance.banksByFaction.Keys.ToList();
-            if (bankFactions.Count > 0)
+            if (!stocksOnly && bankFactions.Count > 0)
             {
                 bank = new Window_Bank(negotiator, bankFactions[0]);
             }
@@ -159,6 +180,12 @@ namespace VTEHub
             Text.Font = GameFont.Small;
             Text.Anchor = TextAnchor.UpperLeft;
             Text.WordWrap = true;
+
+            if (stocksOnly)
+            {
+                DrawCandlesTab(inRect);
+                return;
+            }
 
             string[] tabLabels = new string[]
             {
@@ -185,6 +212,7 @@ namespace VTEHub
             Text.Anchor = TextAnchor.UpperLeft;
             Text.WordWrap = true;
             GUI.color = Color.white;
+            forcePause = tab != 2;
             if (tab == 0) DrawEmbedded(prices, content);
             else if (tab == 1) DrawEmbedded(news, content);
             else if (tab == 2) DrawCandlesTab(content);
@@ -492,7 +520,7 @@ namespace VTEHub
                     if (i % 2 == 1) Widgets.DrawLightHighlight(row);
                     Widgets.Label(new Rect(8f, y, 230f, rowHeight), c.name);
 
-                    float price = c.currentValue;
+                    float price = StockMarketSession.DisplayPrice(c);
                     float anchor = Mathf.Max(0.01f, st.anchor);
                     float dailyVol = Mathf.Sqrt(Mathf.Max(0f, st.variance));
                     float uncertainty = Mathf.Clamp(0.10f + dailyVol * 2f, 0.10f, 0.25f);
@@ -616,8 +644,6 @@ namespace VTEHub
         private void DrawStockTradeView(Rect rect)
         {
             if (companyIndex < 0 || companyIndex >= companies.Count) companyIndex = 0;
-            Company company = companies[companyIndex];
-
             Rect listRect = new Rect(0f, 0f, 250f, rect.height);
             Widgets.DrawBoxSolid(listRect, new Color(0f, 0f, 0f, 0.12f));
             Rect listView = new Rect(4f, 4f, 240f, Mathf.Max(rect.height - 8f, companies.Count * 30f));
@@ -630,21 +656,62 @@ namespace VTEHub
             }
             Widgets.EndScrollView();
 
+            Company company = companies[companyIndex];
+            if (company == null) return;
             float rightX = 258f;
-            float chartHeight = Mathf.Min(400f, rect.height * 0.46f);
-            int[] spans = new int[] { 5, 10, 20 };
-            string[] spanLabels = new string[] { "VTEHub.Span5".Translate(), "VTEHub.Span10".Translate(), "VTEHub.Span20".Translate() };
+            float rightWidth = rect.width - rightX;
+            float chartHeight = Mathf.Min(400f, rect.height * 0.49f);
+            int[] spans = { 1, 5, 10, 20 };
+            string[] keys = { "VTEHub.Span1", "VTEHub.Span5", "VTEHub.Span10", "VTEHub.Span20" };
             for (int i = 0; i < spans.Length; i++)
             {
-                Rect buttonRect = new Rect(rightX + 110f + i * 70f, 0f, 64f, 28f);
+                Rect buttonRect = new Rect(rightX + i * 68f, 0f, 64f, 28f);
                 if (candleSpan == spans[i]) Widgets.DrawHighlight(buttonRect);
-                if (Widgets.ButtonText(buttonRect, spanLabels[i])) candleSpan = spans[i];
+                if (Widgets.ButtonText(buttonRect, keys[i].Translate())) candleSpan = spans[i];
             }
-            DrawCandleChart(new Rect(rightX, 34f, rect.width - rightX, chartHeight - 34f), company, candleSpan);
-            Widgets.DrawLineHorizontal(rightX, chartHeight + 2f, rect.width - rightX);
+            StockMarketSession market = StockMarketSession.CurrentMarket;
+            float depthWidth = Mathf.Min(230f, rightWidth * 0.36f);
+            DrawCandleChart(new Rect(rightX, 34f, rightWidth - depthWidth - 12f, chartHeight - 34f), company, candleSpan);
+            DrawStockBook(new Rect(rect.width - depthWidth, 0f, depthWidth, chartHeight), market, company);
+            Widgets.DrawLineHorizontal(rightX, chartHeight + 2f, rightWidth);
+            DrawStockTradePanel(new Rect(rightX, chartHeight + 10f, rightWidth, rect.height - chartHeight - 12f), company);
+        }
 
-            Rect tradeRect = new Rect(rightX, chartHeight + 10f, rect.width - rightX, rect.height - chartHeight - 12f);
-            DrawStockTradePanel(tradeRect, company);
+        private static void DrawStockBook(Rect rect, StockMarketSession market, Company company)
+        {
+            int local = market == null ? -1 : market.LocalTick;
+            bool open = StockMarketSession.IsTradingTime(local);
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            string phase = (open ? "VTEHub.Book.Open" : "VTEHub.Book.Closed").Translate();
+            int ticksPerHour = GenDate.TicksPerDay / 24;
+            string clock = local < 0 ? "--:--" : string.Format("{0:00}:{1:00}", local / ticksPerHour, local % ticksPerHour * 60 / ticksPerHour);
+            Widgets.Label(new Rect(rect.x, rect.y, rect.width, 23f), "VTEHub.Book.Clock".Translate(phase, clock));
+            Widgets.Label(new Rect(rect.x, rect.y + 24f, rect.width, 24f), "VTEHub.Book.Depth".Translate());
+            StockBook book = market == null ? null : market.BookFor(company);
+            if (book == null || !open || book.Pending == null)
+            {
+                Widgets.Label(new Rect(rect.x, rect.y + 50f, rect.width, 44f), "VTEHub.Book.NoQuotes".Translate());
+                return;
+            }
+            float rowHeight = Mathf.Clamp((rect.height - 50f) / 10f, 14f, 22f);
+            Text.Font = rowHeight < 20f ? GameFont.Tiny : GameFont.Small;
+            for (int row = 0; row < 10; row++)
+            {
+                bool ask = row < 5;
+                int level = ask ? 4 - row : row - 5;
+                int quantity = book.Quantity(ask, level);
+                Rect line = new Rect(rect.x, rect.y + 50f + row * rowHeight, rect.width, rowHeight);
+                if (row % 2 == 0) Widgets.DrawLightHighlight(line);
+                GUI.color = ask ? new Color(0.92f, 0.49f, 0.43f) : new Color(0.52f, 0.84f, 0.58f);
+                Widgets.Label(new Rect(line.x, line.y, line.width * 0.27f, line.height),
+                    (ask ? "VTEHub.Book.Ask" : "VTEHub.Book.Bid").Translate(level + 1));
+                GUI.color = Color.white;
+                Widgets.Label(new Rect(line.x + line.width * 0.28f, line.y, line.width * 0.46f, line.height),
+                    quantity == 0 ? "—" : (book.PriceCents(ask, level) / 100d).ToString("F2"));
+                Widgets.Label(new Rect(line.x + line.width * 0.76f, line.y, line.width * 0.24f, line.height), quantity.ToString());
+            }
+            Text.Font = GameFont.Small;
         }
 
         private void DrawHoldingsView(Rect rect)
@@ -657,7 +724,7 @@ namespace VTEHub
                 Company c = companies[i];
                 if (c == null || c.sharesHeldByPlayer == null || c.sharesHeldByPlayer.Count == 0) continue;
                 holdings++;
-                totalValue += c.currentValue * c.sharesHeldByPlayer.Count;
+                totalValue += StockMarketSession.DisplayPrice(c) * c.sharesHeldByPlayer.Count;
                 for (int j = 0; j < c.sharesHeldByPlayer.Count; j++) totalCost += c.sharesHeldByPlayer[j].valueBought;
             }
             float totalProfit = totalValue - totalCost;
@@ -702,7 +769,7 @@ namespace VTEHub
                 int count = c.sharesHeldByPlayer.Count;
                 float cost = 0f;
                 for (int j = 0; j < count; j++) cost += c.sharesHeldByPlayer[j].valueBought;
-                float value = c.currentValue * count;
+                float value = StockMarketSession.DisplayPrice(c) * count;
                 float profit = value - cost;
                 float pct = cost > 0f ? profit / cost * 100f : 0f;
                 float allocation = totalValue > 0f ? value / totalValue * 100f : 0f;
@@ -713,7 +780,7 @@ namespace VTEHub
                 Widgets.Label(new Rect(8f, y, 290f, rowHeight), c.name);
                 Widgets.Label(new Rect(300f, y, 65f, rowHeight), count.ToString());
                 Widgets.Label(new Rect(370f, y, 75f, rowHeight), (cost / count).ToString("F1"));
-                Widgets.Label(new Rect(450f, y, 75f, rowHeight), c.currentValue.ToString("F1"));
+                Widgets.Label(new Rect(450f, y, 75f, rowHeight), StockMarketSession.DisplayPrice(c).ToString("F1"));
                 Widgets.Label(new Rect(530f, y, 110f, rowHeight), Mathf.RoundToInt(value).ToStringMoney());
                 Widgets.Label(new Rect(645f, y, 60f, rowHeight), allocation.ToString("F1") + "%");
                 GUI.color = profit >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
@@ -739,7 +806,7 @@ namespace VTEHub
                 Text.Anchor = TextAnchor.UpperLeft;
                 GUI.color = Color.white;
                 Widgets.Label(new Rect(0f, 0f, 600f, 24f),
-                    "VTEHub.Stock.Company".Translate(company.name, company.currentValue.ToString("F1")));
+                    "VTEHub.Stock.Company".Translate(company.name, StockMarketSession.DisplayPrice(company).ToString("F1")));
 
                 Bank bank = GetStockBank();
                 if (bank == null)
@@ -771,7 +838,7 @@ namespace VTEHub
                 float costBasis = 0f;
                 for (int i = 0; i < company.sharesHeldByPlayer.Count; i++) costBasis += company.sharesHeldByPlayer[i].valueBought;
                 float avg = held > 0 ? costBasis / held : 0f;
-                float profit = company.currentValue * held - costBasis;
+                float profit = StockMarketSession.DisplayPrice(company) * held - costBasis;
                 Text.Font = GameFont.Tiny;
                 Widgets.Label(new Rect(0f, 62f, 700f, 22f),
                     "VTEHub.Stock.Holdings".Translate(held.ToString(), avg.ToString("F1"), profit.ToString("+0.0;-0.0;0.0")));
@@ -793,30 +860,11 @@ namespace VTEHub
                 }
 
                 int qty = Mathf.Clamp(stockQty, 1, 999);
-                int buyCost = (int)(company.currentValue * qty);
-                bool canBuy = bank.DepositAmount >= buyCost && buyCost > 0;
-                if (Widgets.ButtonText(new Rect(0f, 130f, 110f, 34f), "VTEHub.Stock.Buy".Translate(), active: canBuy))
-                {
-                    bank.DepositAmount -= buyCost;
-                    for (int i = 0; i < qty; i++)
-                    {
-                        company.sharesHeldByPlayer.Add(new Share { valueBought = company.currentValue });
-                    }
-                    stockMessage = "VTEHub.Stock.Bought".Translate(qty.ToString(), buyCost.ToStringMoney());
-                }
-                Widgets.Label(new Rect(116f, 134f, 180f, 28f), "VTEHub.Stock.Cost".Translate(buyCost.ToStringMoney()));
-
-                int sellQty = Mathf.Min(qty, held);
-                int sellGain = (int)(company.currentValue * sellQty);
-                bool canSell = sellQty > 0;
-                if (Widgets.ButtonText(new Rect(300f, 130f, 110f, 34f), "VTEHub.Stock.Sell".Translate(), active: canSell))
-                {
-                    company.sharesHeldByPlayer = company.sharesHeldByPlayer.InRandomOrder().ToList();
-                    for (int i = 0; i < sellQty; i++) company.sharesHeldByPlayer.RemoveAt(0);
-                    bank.DepositAmount += sellGain;
-                    stockMessage = "VTEHub.Stock.Sold".Translate(sellQty.ToString(), sellGain.ToStringMoney());
-                }
-                Widgets.Label(new Rect(416f, 134f, 180f, 28f), "VTEHub.Stock.Proceeds".Translate(sellGain.ToStringMoney()));
+                StockMarketSession market = StockMarketSession.CurrentMarket;
+                StockBook book = market == null ? null : market.BookFor(company);
+                bool open = market != null && market.IsOpen;
+                DrawMarketOrder(new Rect(0f, 130f, 295f, 34f), company, bank, market, book, open, true, qty, held);
+                DrawMarketOrder(new Rect(310f, 130f, 295f, 34f), company, bank, market, book, open, false, qty, held);
 
                 Widgets.CheckboxLabeled(new Rect(0f, 174f, 320f, 24f),
                     "VTEHub.Stock.FollowNews".Translate(), ref company.playerFollowsNews);
@@ -831,33 +879,63 @@ namespace VTEHub
             }
         }
 
+        private void DrawMarketOrder(Rect rect, Company company, Bank bank, StockMarketSession market,
+            StockBook book, bool open, bool buy, int quantity, int held)
+        {
+            int silver = 0;
+            double average = 0d;
+            bool hasDepth = open && book != null && book.Quote(buy, quantity, out silver, out average);
+            bool funded = buy ? bank.DepositAmount >= silver : held >= quantity;
+            bool active = hasDepth && funded && (buy || (long)bank.DepositAmount + silver <= int.MaxValue);
+            if (Widgets.ButtonText(new Rect(rect.x, rect.y, 84f, rect.height),
+                (buy ? "VTEHub.Stock.Buy" : "VTEHub.Stock.Sell").Translate(), active: active) && active)
+            {
+                int paid;
+                if (market.TryTrade(company, bank, buy, quantity, out paid))
+                    stockMessage = (buy ? "VTEHub.Stock.Bought" : "VTEHub.Stock.Sold").Translate(quantity, paid.ToStringMoney());
+                else stockMessage = "VTEHub.Book.OrderChanged".Translate();
+            }
+            string detail;
+            if (!open) detail = "VTEHub.Book.Closed".Translate();
+            else if (!hasDepth) detail = "VTEHub.Book.Thin".Translate();
+            else if (!funded) detail = (buy ? "VTEHub.Book.NoCash" : "VTEHub.Book.NoShares").Translate();
+            else if (!active) detail = "VTEHub.Book.OrderChanged".Translate();
+            else detail = "VTEHub.Book.Estimate".Translate(average.ToString("F2"), silver.ToStringMoney());
+            Widgets.Label(new Rect(rect.x + 90f, rect.y + 4f, rect.width - 90f, 28f), detail);
+        }
+
         private void DrawCandleChart(Rect rect, Company company, int span)
         {
-            if (company == null || company.recorder == null || company.recorder.records == null || company.recorder.records.Count < 2)
+            StockMarketSession market = StockMarketSession.CurrentMarket;
+            StockBook book = market == null ? null : market.BookFor(company);
+            List<StockCandle> samples = new List<StockCandle>();
+            if (span > 1 && company.recorder != null && company.recorder.records != null)
             {
-                Widgets.Label(new Rect(rect.x, rect.y, rect.width, 30f), "VTEHub.NoData".Translate());
-                return;
+                List<float> records = company.recorder.records;
+                int count = book == null ? records.Count : Math.Min(book.LegacyCount, records.Count);
+                for (int i = 0; i < count; i++) samples.Add(new StockCandle(records[i]));
             }
-
-            List<float> records = company.recorder.records;
-            List<float[]> candles = new List<float[]>();
-            for (int i = 0; i < records.Count; i += span)
+            if (book != null)
             {
-                int end = Mathf.Min(i + span, records.Count);
-                float open = records[i];
-                float close = records[end - 1];
-                float high = open;
-                float low = open;
+                samples.AddRange(book.History);
+                if (market.IsOpen && book.CompleteSession && book.Pending != null) samples.Add(book.Pending);
+            }
+            List<float[]> candles = new List<float[]>();
+            int first = Math.Max(0, ((samples.Count + span - 1) / span - 80) * span);
+            for (int i = first; i < samples.Count; i += span)
+            {
+                int end = Math.Min(i + span, samples.Count);
+                float high = samples[i].High, low = samples[i].Low;
                 for (int j = i + 1; j < end; j++)
                 {
-                    high = Mathf.Max(high, records[j]);
-                    low = Mathf.Min(low, records[j]);
+                    high = Math.Max(high, samples[j].High);
+                    low = Math.Min(low, samples[j].Low);
                 }
-                candles.Add(new float[] { open, high, low, close });
+                candles.Add(new[] { samples[i].Open, high, low, samples[end - 1].Close });
             }
             if (candles.Count == 0)
             {
-                Widgets.Label(new Rect(rect.x, rect.y, rect.width, 30f), "VTEHub.NoData".Translate());
+                Widgets.Label(new Rect(rect.x, rect.y, rect.width, 30f), (span == 1 ? "VTEHub.Book.NoDaily" : "VTEHub.NoData").Translate());
                 return;
             }
 
@@ -913,6 +991,9 @@ namespace VTEHub
                 float top = Mathf.Min(yOpen, yClose);
                 float height = Mathf.Max(1f, Mathf.Abs(yOpen - yClose));
                 Widgets.DrawBoxSolid(new Rect(cx - bodyWidth / 2f, top, bodyWidth, height), color);
+                Rect hover = new Rect(cx - candleWidth / 2f, inner.y, candleWidth, inner.height);
+                if (Mouse.IsOver(hover)) TooltipHandler.TipRegion(hover, "VTEHub.Book.Ohlc".Translate(
+                    open.ToString("F2"), high.ToString("F2"), low.ToString("F2"), close.ToString("F2")));
             }
 
             Text.Font = GameFont.Tiny;
@@ -921,7 +1002,7 @@ namespace VTEHub
             for (int i = 0; i < candles.Count; i += labelStep)
             {
                 float cx = inner.x + (i + 0.5f) * candleWidth;
-                Widgets.Label(new Rect(cx - 30f, inner.yMax + 3f, 60f, 16f), i * span + 1 + "-" + Mathf.Min((i + 1) * span, records.Count));
+                Widgets.Label(new Rect(cx - 30f, inner.yMax + 3f, 60f, 16f), span == 1 ? (first + i + 1).ToString() : (first + i * span + 1) + "-" + Math.Min(first + (i + 1) * span, samples.Count));
             }
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
