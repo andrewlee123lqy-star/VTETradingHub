@@ -14,8 +14,8 @@
   <VTEHub.ModelNoData>股票模型组件尚未初始化。</VTEHub.ModelNoData>
   <VTEHub.ModelCompany>公司</VTEHub.ModelCompany>
   <VTEHub.ModelPrice>现价</VTEHub.ModelPrice>
-  <VTEHub.ModelAnchor>内在价值</VTEHub.ModelAnchor>
-  <VTEHub.ModelDeviation>偏离</VTEHub.ModelDeviation>
+  <VTEHub.ModelAnchor>估值区间</VTEHub.ModelAnchor>
+  <VTEHub.ModelDeviation>判断</VTEHub.ModelDeviation>
   <VTEHub.ModelVolatility>日波动</VTEHub.ModelVolatility>
   <VTEHub.ModelInventory>库存</VTEHub.ModelInventory>
   <VTEHub.ModelStatus>状态</VTEHub.ModelStatus>
@@ -85,4 +85,8 @@
   <VTEHub.Stock.FollowNews>关注该公司新闻</VTEHub.Stock.FollowNews>
   <VTEHub.Stock.Bought>买入 {0} 股，花费 {1}</VTEHub.Stock.Bought>
   <VTEHub.Stock.Sold>卖出 {0} 股，收入 {1}</VTEHub.Stock.Sold>
+  <VTEHub.ModelUnderpriced>低估</VTEHub.ModelUnderpriced>
+  <VTEHub.ModelFair>合理</VTEHub.ModelFair>
+  <VTEHub.ModelOverpriced>高估</VTEHub.ModelOverpriced>
+  <VTEHub.ModelValuationTip>估值由经营模型估算，误差约 ±10%~25%；落在区间内视为合理，不构成买卖保证。</VTEHub.ModelValuationTip>
 </LanguageData>

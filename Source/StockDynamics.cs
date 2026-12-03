@@ -227,8 +227,8 @@ namespace VTEHub
             // 利润相对“初始市值/30”的倍数，限制在 0.5~1.5，避免锚被短期利润拉爆
             float baselineProfit = Mathf.Max(1f, s.initialCap / 30f);
             float profitFactor = Mathf.Clamp(s.smoothedProfit / baselineProfit, 0.5f, 1.5f);
-            float inventoryFactor = Mathf.Clamp(1.1f - 0.1f * (s.inventory / Mathf.Max(1f, s.capacity * 4f)), 0.8f, 1.2f);
-            float targetAnchor = s.initialCap * (0.6f + 0.4f * profitFactor) * inventoryFactor / Mathf.Max(1f, s.shareCount);
+            float inventoryFactor = Mathf.Clamp(1.05f - 0.1f * (s.inventory / Mathf.Max(1f, s.capacity * 5f)), 0.85f, 1.1f);
+            float targetAnchor = s.initialCap * (0.7f + 0.3f * profitFactor) * inventoryFactor / Mathf.Max(1f, s.shareCount);
             targetAnchor = Mathf.Clamp(targetAnchor, 1f, 100000f);
             s.anchor = Mathf.Lerp(s.anchor, targetAnchor, 0.05f);
 

@@ -14,8 +14,8 @@
   <VTEHub.ModelNoData>The stock model component is not initialized yet.</VTEHub.ModelNoData>
   <VTEHub.ModelCompany>Company</VTEHub.ModelCompany>
   <VTEHub.ModelPrice>Price</VTEHub.ModelPrice>
-  <VTEHub.ModelAnchor>Fair value</VTEHub.ModelAnchor>
-  <VTEHub.ModelDeviation>Deviation</VTEHub.ModelDeviation>
+  <VTEHub.ModelAnchor>Valuation range</VTEHub.ModelAnchor>
+  <VTEHub.ModelDeviation>Verdict</VTEHub.ModelDeviation>
   <VTEHub.ModelVolatility>Daily vol</VTEHub.ModelVolatility>
   <VTEHub.ModelInventory>Inventory</VTEHub.ModelInventory>
   <VTEHub.ModelStatus>Status</VTEHub.ModelStatus>
@@ -85,4 +85,8 @@
   <VTEHub.Stock.FollowNews>Follow company news</VTEHub.Stock.FollowNews>
   <VTEHub.Stock.Bought>Bought {0} shares for {1}</VTEHub.Stock.Bought>
   <VTEHub.Stock.Sold>Sold {0} shares for {1}</VTEHub.Stock.Sold>
+  <VTEHub.ModelUnderpriced>Undervalued</VTEHub.ModelUnderpriced>
+  <VTEHub.ModelFair>Fair</VTEHub.ModelFair>
+  <VTEHub.ModelOverpriced>Overvalued</VTEHub.ModelOverpriced>
+  <VTEHub.ModelValuationTip>Estimated from the operating model with roughly +/-10% to 25% error. Inside the range is considered fair; this is not a guarantee.</VTEHub.ModelValuationTip>
 </LanguageData>

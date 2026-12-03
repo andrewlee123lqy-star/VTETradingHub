@@ -454,13 +454,14 @@ namespace VTEHub
                 Text.Font = GameFont.Tiny;
                 Widgets.Label(new Rect(8f, 2f, 230f, 20f), "VTEHub.ModelCompany".Translate());
                 Widgets.Label(new Rect(250f, 2f, 70f, 20f), "VTEHub.ModelPrice".Translate());
-                Widgets.Label(new Rect(322f, 2f, 80f, 20f), "VTEHub.ModelAnchor".Translate());
-                Widgets.Label(new Rect(404f, 2f, 60f, 20f), "VTEHub.ModelDeviation".Translate());
-                Widgets.Label(new Rect(466f, 2f, 60f, 20f), "VTEHub.ModelVolatility".Translate());
-                Widgets.Label(new Rect(528f, 2f, 60f, 20f), "VTEHub.ModelInventory".Translate());
-                Widgets.Label(new Rect(590f, 2f, 80f, 20f), "VTEHub.ModelStatus".Translate());
-                Widgets.Label(new Rect(690f, 2f, 85f, 20f), "VTEHub.ModelQuarterRevenue".Translate());
-                Widgets.Label(new Rect(780f, 2f, 85f, 20f), "VTEHub.ModelQuarterProfit".Translate());
+                Widgets.Label(new Rect(322f, 2f, 110f, 20f), "VTEHub.ModelAnchor".Translate());
+                Widgets.Label(new Rect(440f, 2f, 60f, 20f), "VTEHub.ModelDeviation".Translate());
+                Widgets.Label(new Rect(510f, 2f, 60f, 20f), "VTEHub.ModelVolatility".Translate());
+                Widgets.Label(new Rect(570f, 2f, 60f, 20f), "VTEHub.ModelInventory".Translate());
+                Widgets.Label(new Rect(630f, 2f, 80f, 20f), "VTEHub.ModelStatus".Translate());
+                Widgets.Label(new Rect(720f, 2f, 90f, 20f), "VTEHub.ModelQuarterRevenue".Translate());
+                Widgets.Label(new Rect(815f, 2f, 90f, 20f), "VTEHub.ModelQuarterProfit".Translate());
+                TooltipHandler.TipRegion(new Rect(322f, 0f, 110f, 20f), "VTEHub.ModelValuationTip".Translate());
                 Text.Font = GameFont.Small;
 
                 float rowHeight = 28f;
@@ -480,16 +481,34 @@ namespace VTEHub
 
                     float price = c.currentValue;
                     float anchor = Mathf.Max(0.01f, st.anchor);
-                    float dev = (price / anchor - 1f) * 100f;
-                    float vol = Mathf.Sqrt(Mathf.Max(0f, st.variance)) * 100f;
+                    float dailyVol = Mathf.Sqrt(Mathf.Max(0f, st.variance));
+                    float uncertainty = Mathf.Clamp(0.10f + dailyVol * 2f, 0.10f, 0.25f);
+                    float lower = anchor * (1f - uncertainty);
+                    float upper = anchor * (1f + uncertainty);
 
                     Widgets.Label(new Rect(250f, y, 70f, rowHeight), price.ToString("F1"));
-                    Widgets.Label(new Rect(322f, y, 80f, rowHeight), anchor.ToString("F1"));
-                    GUI.color = dev >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
-                    Widgets.Label(new Rect(404f, y, 60f, rowHeight), dev.ToString("+0.0;-0.0;0.0") + "%");
+                    Widgets.Label(new Rect(322f, y, 110f, rowHeight), lower.ToString("F0") + "~" + upper.ToString("F0"));
+
+                    string verdict;
+                    if (price > upper)
+                    {
+                        GUI.color = new Color(0.9f, 0.4f, 0.35f);
+                        verdict = "VTEHub.ModelOverpriced".Translate();
+                    }
+                    else if (price < lower)
+                    {
+                        GUI.color = new Color(0.45f, 0.85f, 0.45f);
+                        verdict = "VTEHub.ModelUnderpriced".Translate();
+                    }
+                    else
+                    {
+                        GUI.color = Color.gray;
+                        verdict = "VTEHub.ModelFair".Translate();
+                    }
+                    Widgets.Label(new Rect(440f, y, 60f, rowHeight), verdict);
                     GUI.color = Color.white;
-                    Widgets.Label(new Rect(466f, y, 60f, rowHeight), vol.ToString("F1") + "%");
-                    Widgets.Label(new Rect(528f, y, 60f, rowHeight), st.inventory.ToString("F0"));
+                    Widgets.Label(new Rect(510f, y, 60f, rowHeight), (dailyVol * 100f).ToString("F1") + "%");
+                    Widgets.Label(new Rect(570f, y, 60f, rowHeight), st.inventory.ToString("F0"));
 
                     string status;
                     if (st.limitState > 0)
@@ -506,11 +525,11 @@ namespace VTEHub
                     {
                         status = "VTEHub.ModelNormal".Translate();
                     }
-                    Widgets.Label(new Rect(590f, y, 100f, rowHeight), status);
+                    Widgets.Label(new Rect(630f, y, 80f, rowHeight), status);
                     GUI.color = Color.white;
-                    Widgets.Label(new Rect(690f, y, 85f, rowHeight), Mathf.RoundToInt(st.quarterRevenue).ToStringMoney());
+                    Widgets.Label(new Rect(720f, y, 90f, rowHeight), Mathf.RoundToInt(st.quarterRevenue).ToStringMoney());
                     GUI.color = st.quarterProfit >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
-                    Widgets.Label(new Rect(780f, y, 85f, rowHeight), Mathf.RoundToInt(st.quarterProfit).ToStringMoney());
+                    Widgets.Label(new Rect(815f, y, 90f, rowHeight), Mathf.RoundToInt(st.quarterProfit).ToStringMoney());
                     GUI.color = Color.white;
                     if (st.lastReportQuarter >= 0)
                     {
