@@ -2,14 +2,14 @@
 
 把 Vanilla Trading Expanded（VTE）的行情、新闻、股票、K 线、合约和银行合并到一个窗口，并在此基础上增加股票模型、银行存款利息和在线商城。
 
-- 当前版本：**1.6.0**
+- 当前版本：**1.6.1**
 - 适用游戏：**RimWorld 1.6.x**（开发与校验版本 1.6.4871）
 - 依赖：[Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)、[Vanilla Trading Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=2785616901)
 - 加载顺序：Harmony → Vanilla Trading Expanded → VTETradingHub
 
 ## 当前版本状态
 
-1.6.0 是**可编译、可通过 Harmony PatchAll 校验**的开发版本，已包含编译好的 DLL。
+1.6.1 是**可编译、可通过 Harmony PatchAll 校验**的开发版本，已包含编译好的 DLL。
 
 已经验证的部分：
 
@@ -162,6 +162,7 @@ VTETradingHub/
 
 ## 版本记录
 
+- **1.6.1**：修复股票/K线页子标签被公司列表遮住的问题
 - **1.6.0**：股票/K线页新增「我的持仓」子页面
 - **1.5.1**：模型页改为估值区间和低估/合理/高估判断，校准锚公式
 - **1.5.0**：股票和 K 线合并为「股票/K线」页，交易改用单银行直接成交

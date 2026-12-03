@@ -589,8 +589,17 @@ namespace VTEHub
             if (Widgets.ButtonText(new Rect(95f, 0f, 120f, 30f), "VTEHub.Stock.ViewHoldings".Translate())) stockSubView = 1;
 
             Rect body = new Rect(0f, 36f, rect.width, rect.height - 36f);
-            if (stockSubView == 0) DrawStockTradeView(body);
-            else DrawHoldingsView(body);
+            GUI.BeginGroup(body);
+            try
+            {
+                Rect local = new Rect(0f, 0f, body.width, body.height);
+                if (stockSubView == 0) DrawStockTradeView(local);
+                else DrawHoldingsView(local);
+            }
+            finally
+            {
+                GUI.EndGroup();
+            }
         }
 
         private void DrawStockTradeView(Rect rect)
