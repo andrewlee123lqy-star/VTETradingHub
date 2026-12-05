@@ -348,7 +348,7 @@ namespace VTEHub
                 }
                 Widgets.Label(new Rect(445f, 0f, 300f, 28f), "VTEHub.Market.Balance".Translate(bank.DepositAmount.ToStringMoney()));
                 Widgets.Label(new Rect(760f, 0f, 300f, 28f),
-                    "VTEHub.Market.RefreshIn".Translate(comp.DaysUntilRefresh(day).ToString()));
+                    "VTEHub.Market.DailySupply".Translate(day / 15 + 1));
 
                 List<Company> list = TradingManager.Instance.companies;
                 if (list == null || list.Count == 0)
@@ -412,20 +412,22 @@ namespace VTEHub
                 for (int i = 0; i < listings.Count; i++)
                 {
                     MarketListing listing = listings[i];
-                    if (listing == null || listing.thing == null) continue;
+                    if (listing == null || listing.PilotProduct == null) continue;
                     float y = i * 30f;
-                    Widgets.Label(new Rect(0f, y, 300f, 26f), listing.thing.LabelCap);
-                    Widgets.Label(new Rect(300f, y, 60f, 26f), listing.thing.stackCount.ToString());
+                    Widgets.Label(new Rect(0f, y, 300f, 26f), listing.Label);
+                    int stock = listing.Stock;
+                    Widgets.Label(new Rect(300f, y, 60f, 26f), stock.ToString());
                     Widgets.Label(new Rect(370f, y, 80f, 26f), listing.unitPrice.ToString("F1"));
 
-                    int qty = Mathf.Clamp(marketBuyQty, 1, listing.thing.stackCount);
-                    int subtotal = Mathf.CeilToInt(listing.unitPrice * qty);
-                    int shipping = comp.ShippingCost(company, subtotal);
-                    int total = subtotal + shipping;
-                    Widgets.Label(new Rect(450f, y, 100f, 26f), total.ToStringMoney());
+                    int qty = marketBuyQty;
+                    double goods = Math.Ceiling(listing.unitPrice * (double)qty);
+                    bool available = qty > 0 && qty <= stock && goods > 0 && goods <= int.MaxValue / 2;
+                    int total = available ? (int)goods + comp.ShippingCost(company, (int)goods) : 0;
+                    Widgets.Label(new Rect(450f, y, 100f, 26f), available ? total.ToStringMoney() : "—");
 
-                    bool canBuy = bank.DepositAmount >= total && listing.thing.stackCount > 0;
-                    if (Widgets.ButtonText(new Rect(560f, y, 100f, 26f), "VTEHub.Market.Buy".Translate(), active: canBuy))
+                    bool canBuy = available && bank.DepositAmount >= total;
+                    string buyLabel = (stock == 0 ? "VTEHub.Industry.Stockout" : qty > stock ? "VTEHub.Industry.Limited" : "VTEHub.Market.Buy").Translate();
+                    if (Widgets.ButtonText(new Rect(560f, y, 100f, 26f), buyLabel, active: canBuy) && canBuy)
                     {
                         string message;
                         if (comp.TryBuy(company, listing, qty, bank, day, out message)) marketMessage = message;
@@ -449,10 +451,12 @@ namespace VTEHub
                 for (int i = 0; i < comp.orders.Count; i++)
                 {
                     MarketOrder order = comp.orders[i];
-                    if (order == null || order.thing == null) continue;
+                    if (order == null || (order.IsPilot ? order.PilotProduct == null : order.thing == null)) continue;
                     int orderMinDays = Mathf.Max(0, order.deliverDayMin - day);
                     int orderMaxDays = Mathf.Max(0, order.deliverDayMax - day);
-                    string line = order.thing.LabelCap + " x" + order.thing.stackCount + " — " + order.companyName;
+                    string label = order.IsPilot ? order.PilotProduct.LabelCap.ToString() : order.thing.LabelCap.ToString();
+                    int units = order.IsPilot ? order.PilotQuantity : order.thing.stackCount;
+                    string line = label + " x" + units + " — " + order.companyName;
                     Widgets.Label(new Rect(0f, i * 26f, 500f, 24f), line);
                     Widgets.Label(new Rect(500f, i * 26f, 220f, 24f),
                         orderMaxDays <= 0
@@ -549,7 +553,10 @@ namespace VTEHub
                     Widgets.Label(new Rect(440f, y, 60f, rowHeight), verdict);
                     GUI.color = Color.white;
                     Widgets.Label(new Rect(510f, y, 60f, rowHeight), (dailyVol * 100f).ToString("F1") + "%");
-                    Widgets.Label(new Rect(570f, y, 60f, rowHeight), st.inventory.ToString("F0"));
+                    WorldResourceLedger ledger = WorldResourceLedger.Instance;
+                    IndustrialPlant plant = ledger == null ? null : ledger.PlantFor(c.loadID);
+                    Widgets.Label(new Rect(570f, y, 60f, rowHeight), plant == null || plant.Suspended || plant.Product == null
+                        ? "—" : plant.Available.ToString());
 
                     string status;
                     if (st.limitState > 0)
@@ -572,7 +579,10 @@ namespace VTEHub
                     GUI.color = st.quarterProfit >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
                     Widgets.Label(new Rect(815f, y, 90f, rowHeight), Mathf.RoundToInt(st.quarterProfit).ToStringMoney());
                     GUI.color = Color.white;
-                    if (st.lastReportQuarter >= 0)
+                    CompanyQuarterReport report = StockDynamicsComponent.Instance.ReportFor(c.loadID, st.lastReportQuarter);
+                    if (report != null)
+                        TooltipHandler.TipRegion(row, report.Line(c.name));
+                    else if (st.lastReportQuarter >= 0)
                     {
                         TooltipHandler.TipRegion(row, "VTEHub.LastReportTip".Translate(
                             (st.lastReportQuarter + 1).ToString(),

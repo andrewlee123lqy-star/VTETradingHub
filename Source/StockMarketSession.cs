@@ -243,6 +243,7 @@ namespace VTEHub
             AIInvestorComponent investors = Current.Game.GetComponent<AIInvestorComponent>();
             StockDynamicsComponent dynamics = StockDynamicsComponent.Instance;
             bool settleInvestors = investors != null && dynamics != null && VTEHubMod.StockModelEnabled;
+            WorldResourceLedger ledger = WorldResourceLedger.Instance;
             List<InvestorQuote> quotes = new List<InvestorQuote>();
             foreach (Company company in companies)
             {
@@ -257,8 +258,14 @@ namespace VTEHub
                     {
                         StockState state = dynamics.GetState(company);
                         if (state != null && TradeExecutor.PositiveFinite(state.anchor))
+                        {
+                            IndustrialPlant plant = ledger == null ? null : ledger.PlantFor(company.loadID);
                             quotes.Add(new InvestorQuote(company.GetUniqueLoadID(), candle.Close, state.anchor,
-                                candle.Close / (double)previous - 1d, Math.Sqrt(Math.Max(0f, state.variance)), state.inventory, state.quarterProfit));
+                                candle.Close / (double)previous - 1d, Math.Sqrt(Math.Max(0f, state.variance)),
+                                plant == null || plant.Suspended ? 0 : plant.Available, state.quarterProfit,
+                                plant == null || plant.Suspended ? double.NaN : plant.DaysOfStock,
+                                plant == null ? double.NaN : ledger.Utilization(plant)));
+                        }
                     }
                 }
                 book.Pending = null;

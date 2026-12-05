@@ -32,9 +32,15 @@ namespace VTEHub
         public readonly double Volatility;
         public readonly double Inventory;
         public readonly double QuarterProfit;
+        public readonly double InventoryDays;
+        public readonly double CapacityUtilization;
 
         public InvestorQuote(string stockId, double price, double valuation, double dailyReturn,
-            double volatility, double inventory, double quarterProfit)
+            double volatility, double inventory, double quarterProfit) : this(stockId, price, valuation, dailyReturn,
+                volatility, inventory, quarterProfit, double.NaN, double.NaN) { }
+
+        public InvestorQuote(string stockId, double price, double valuation, double dailyReturn,
+            double volatility, double inventory, double quarterProfit, double inventoryDays, double capacityUtilization)
         {
             StockId = stockId;
             Price = price;
@@ -43,6 +49,8 @@ namespace VTEHub
             Volatility = volatility;
             Inventory = inventory;
             QuarterProfit = quarterProfit;
+            InventoryDays = inventoryDays;
+            CapacityUtilization = capacityUtilization;
         }
     }
 
@@ -350,14 +358,20 @@ namespace VTEHub
                 InvestorPosition position = account.FindPosition(quote.StockId);
                 InvestorFill fill = decision.Fill;
                 csv.AppendFormat(CultureInfo.InvariantCulture,
-                    "{0},{1},{2},{3},{4:R},{5:R},{6:R},{7:R},{8:R},{9:R},{10:R},{11:R},{12},{13:R},{14},{15},{16},{17:R},{18:R},{19},{20:R},{21:R},{22:R},{23:R},{24:R}\n",
+                    "{0},{1},{2},{3},{4:R},{5:R},{6:R},{7:R},{8:R},{9:R},{10:R},{11:R},{12},{13:R},{14},{15},{16},{17:R},{18:R},{19},{20:R},{21:R},{22:R},{23:R},{24:R},2,{25},{26}\n",
                     day, account.InvestorId, account.StrategyId, quote.StockId, quote.Price, quote.Valuation,
                     quote.DailyReturn, quote.Volatility, quote.Inventory, quote.QuarterProfit,
                     before.Cash, before.Equity, before.Shares, before.PositionWeight, decision.Action.Side,
                     decision.Action.Shares, fill == null ? 0 : fill.Shares, fill == null ? 0d : fill.Amount,
                     account.Cash, position == null ? 0 : position.Shares, position == null ? 0d : position.AverageCost,
-                    equity, equity / AIInvestorAccount.StartingCash - 1d, account.MaxDrawdown, account.Threshold);
+                    equity, equity / AIInvestorAccount.StartingCash - 1d, account.MaxDrawdown, account.Threshold,
+                    OptionalCsv(quote.InventoryDays), OptionalCsv(quote.CapacityUtilization));
             }
+        }
+
+        private static string OptionalCsv(double value)
+        {
+            return double.IsNaN(value) || double.IsInfinity(value) ? "" : value.ToString("R", CultureInfo.InvariantCulture);
         }
 
         private void WriteCsv(StringBuilder csv, string saveDataFolder)
@@ -370,7 +384,7 @@ namespace VTEHub
                     Directory.CreateDirectory(dir);
                     // 每次载入产生独立日志，避免回档后两条时间线混在同一个文件。
                     string path = Path.Combine(dir, "investors-" + Guid.NewGuid().ToString("N") + ".csv");
-                    File.WriteAllText(path, "day,investor_id,strategy_id,stock_id,price,valuation,daily_return,volatility,inventory,quarter_profit,cash_before,equity_before,shares_before,weight_before,action,requested_shares,filled_shares,filled_value,cash,shares,average_cost,equity,return,max_drawdown,threshold\n", Encoding.UTF8);
+                    File.WriteAllText(path, "day,investor_id,strategy_id,stock_id,price,valuation,daily_return,volatility,inventory,quarter_profit,cash_before,equity_before,shares_before,weight_before,action,requested_shares,filled_shares,filled_value,cash,shares,average_cost,equity,return,max_drawdown,threshold,schema_version,inventory_days,capacity_utilization\n", Encoding.UTF8);
                     csvPath = path;
                 }
                 File.AppendAllText(csvPath, csv.ToString(), Encoding.UTF8);

@@ -14,6 +14,11 @@ namespace VTEHub
         public string companyName;
         public Thing thing;
         public float unitPrice;
+        public ThingDef PilotProduct;
+        public int PilotStock;
+        public int ProductQuarter;
+        public int Stock { get { return PilotProduct == null ? thing.stackCount : PilotStock; } }
+        public string Label { get { return PilotProduct == null ? thing.LabelCap.ToString() : PilotProduct.LabelCap.ToString(); } }
 
         public void ExposeData()
         {
@@ -37,6 +42,12 @@ namespace VTEHub
         public int shipping;
         public int bankFactionId = -1;
         public bool willBeLost;
+        public int PilotCompanyId = -1;
+        public int ProductQuarter = -1;
+        public ThingDef PilotProduct;
+        public int PilotQuantity;
+        public double PilotCost;
+        public bool IsPilot { get { return PilotCompanyId >= 0; } }
 
         public void ExposeData()
         {
@@ -51,6 +62,11 @@ namespace VTEHub
             Scribe_Values.Look(ref shipping, "shipping", 0);
             Scribe_Values.Look(ref bankFactionId, "bankFactionId", -1);
             Scribe_Values.Look(ref willBeLost, "willBeLost", false);
+            Scribe_Values.Look(ref PilotCompanyId, "pilotCompanyId", -1);
+            Scribe_Values.Look(ref ProductQuarter, "productQuarter", -1);
+            Scribe_Defs.Look(ref PilotProduct, "pilotProduct");
+            Scribe_Values.Look(ref PilotQuantity, "pilotQuantity");
+            Scribe_Values.Look(ref PilotCost, "pilotCost");
         }
     }
 
@@ -89,7 +105,7 @@ namespace VTEHub
                 if (listings == null) listings = new List<MarketListing>();
                 if (orders == null) orders = new List<MarketOrder>();
                 listings.RemoveAll(x => x == null || x.thing == null);
-                orders.RemoveAll(x => x == null || x.thing == null);
+                orders.RemoveAll(x => x == null || (!x.IsPilot && x.thing == null));
                 for (int i = 0; i < orders.Count; i++)
                 {
                     MarketOrder order = orders[i];
@@ -108,19 +124,20 @@ namespace VTEHub
             int day = ticks / GenDate.TicksPerDay;
             UpdateLogistics(day);
 
-            if (ticks % GenDate.TicksPerDay == 0 && day / 15 != lastRefreshDay)
-            {
-                EnsureListings(day);
-            }
-
             if (ticks % 250 != 0) return;
             for (int i = orders.Count - 1; i >= 0; i--)
             {
                 MarketOrder order = orders[i];
-                if (order == null || order.thing == null || day < order.deliverDay) continue;
+                if (order == null || day < order.deliverDay) continue;
+                if (order.IsPilot)
+                {
+                    TryFinishPilotShipment(order, day / 15);
+                    continue;
+                }
+                if (order.thing == null) continue;
                 if (order.willBeLost)
                 {
-                    Refund(order.goodsSubtotal, order.bankFactionId);
+                    if (!Refund(order.goodsSubtotal, order.bankFactionId)) continue;
                     Messages.Message("VTEHub.Market.Lost".Translate(order.thing.LabelCap, order.thing.stackCount, order.goodsSubtotal.ToStringMoney()), MessageTypeDefOf.NegativeEvent);
                     orders.RemoveAt(i);
                     continue;
@@ -202,9 +219,10 @@ namespace VTEHub
             return new System.Random(unchecked((int)Fnv(WorldSeed() + "|order|" + orderCounter + "|" + (company == null ? 0 : company.loadID))));
         }
 
-        private void Refund(int amount, int bankFactionId)
+        private bool Refund(int amount, int bankFactionId)
         {
-            if (amount <= 0 || TradingManager.Instance == null) return;
+            if (amount <= 0) return true;
+            if (TradingManager.Instance == null || TradingManager.Instance.banksByFaction == null) return false;
             Bank bank = null;
             if (bankFactionId >= 0)
             {
@@ -214,7 +232,65 @@ namespace VTEHub
                     .FirstOrDefault();
             }
             if (bank == null) bank = TradingManager.Instance.Banks.FirstOrDefault();
-            if (bank != null) bank.DepositAmount += amount;
+            if (bank == null || (long)bank.DepositAmount + amount > int.MaxValue) return false;
+            bank.DepositAmount += amount;
+            return true;
+        }
+
+        private void TryFinishPilotShipment(MarketOrder order, int quarter)
+        {
+            WorldResourceLedger ledger = WorldResourceLedger.Instance;
+            // 日界可能先轮到商城组件。旧货等原季度财报归档后再交割或赔付。
+            if (ledger == null || !ledger.HasSyncedCompanies || !ledger.CanFinishShipment(order, quarter)) return;
+            if (order.willBeLost)
+            {
+                if (!Refund(order.goodsSubtotal, order.bankFactionId)) return;
+            }
+            else
+            {
+                Map target = Find.Maps.FirstOrDefault(m => m.uniqueID == order.mapId) ?? Find.AnyPlayerHomeMap;
+                if (!TrySendPilotCargo(order, target)) return;
+            }
+            CompanyQuarterReport revision = ledger.FinishShipment(order);
+            orders.Remove(order);
+            if (revision != null && Find.LetterStack != null)
+                Find.LetterStack.ReceiveLetter("VTEHub.FinancialReportRevisionTitle".Translate(),
+                    revision.Line(order.companyName), LetterDefOf.NeutralEvent);
+            if (order.willBeLost)
+                Messages.Message("VTEHub.Market.Lost".Translate(order.PilotProduct.LabelCap, order.PilotQuantity,
+                    order.goodsSubtotal.ToStringMoney()), MessageTypeDefOf.NegativeEvent);
+            else
+                Messages.Message("VTEHub.Market.Delivered".Translate(order.PilotProduct.LabelCap, order.PilotQuantity), MessageTypeDefOf.SilentInput);
+        }
+
+        private static bool TrySendPilotCargo(MarketOrder order, Map map)
+        {
+            if (map == null) return false;
+            Skyfaller incoming = null;
+            try
+            {
+                IntVec3 cell;
+                if (!DropCellFinder.TryFindDropSpotNear(DropCellFinder.TradeDropSpot(map), map, out cell, false, false, false)) return false;
+                var pod = (ActiveTransporter)ThingMaker.MakeThing(ThingDefOf.ActiveDropPod);
+                var info = new ActiveTransporterInfo { openDelay = 110, leaveSlag = false };
+                pod.Contents = info;
+                int remaining = order.PilotQuantity;
+                while (remaining > 0)
+                {
+                    Thing stack = ThingMaker.MakeThing(order.PilotProduct);
+                    stack.stackCount = Math.Min(remaining, Math.Max(1, order.PilotProduct.stackLimit));
+                    remaining -= stack.stackCount;
+                    if (!info.innerContainer.TryAdd(stack, false)) return false;
+                }
+                incoming = SkyfallerMaker.MakeSkyfaller(ThingDefOf.DropPodIncoming, pod);
+                GenSpawn.Spawn(incoming, cell, map);
+                return incoming.Spawned;
+            }
+            catch (Exception ex)
+            {
+                Log.ErrorOnce("VTEHub industrial shipment failed: " + ex, 754491206);
+                return incoming != null && incoming.Spawned;
+            }
         }
 
         private static float NextGaussian(System.Random rng)
@@ -233,124 +309,45 @@ namespace VTEHub
 
         public void EnsureListings(int day)
         {
-            int period = day / 15;
-            if (lastRefreshDay == period) return;
-            Map map = Find.AnyPlayerHomeMap;
             TradingManager manager = TradingManager.Instance;
-            if (map == null || manager == null || manager.companies == null) return;
-
-            listings.Clear();
-            for (int c = 0; c < manager.companies.Count; c++)
-            {
-                Company company = manager.companies[c];
-                if (company == null || company.traderKind == null) continue;
-                if (company.faction != null && Faction.OfPlayer != null && company.faction.HostileTo(Faction.OfPlayer)) continue;
-                int added = 0;
-                // 固定种子只影响挂单生成，不扰动全局 Rand
-                Rand.PushState(unchecked((int)Fnv("market|" + period + "|" + company.loadID)));
-                try
-                {
-                    for (int g = 0; g < company.traderKind.stockGenerators.Count && added < 12; g++)
-                    {
-                        StockGenerator generator = company.traderKind.stockGenerators[g];
-                        if (generator == null) continue;
-                        IEnumerable<Thing> generated = generator.GenerateThings(map.Tile, company.faction);
-                        if (generated == null) continue;
-                        foreach (Thing thing in generated)
-                        {
-                            if (added >= 12) break;
-                            if (!IsSellable(company, thing)) continue;
-                            float price = UnitPrice(thing);
-                            if (price <= 0.01f) continue;
-                            listings.Add(new MarketListing
-                            {
-                                companyId = company.loadID,
-                                companyName = company.name,
-                                thing = thing,
-                                unitPrice = price
-                            });
-                            added++;
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error("VTEHub marketplace stock generation failed for " + company.name + ": " + ex);
-                }
-                finally
-                {
-                    Rand.PopState();
-                }
-            }
-            lastRefreshDay = period;
-        }
-
-        private static bool IsSellable(Company company, Thing thing)
-        {
-            if (thing == null || thing.def == null || thing.stackCount <= 0) return false;
-            if (thing.def.category != ThingCategory.Item) return false;
-            if (thing.def == ThingDefOf.Silver) return false;
-            if (thing is Corpse) return false;
-            if (thing.def.tradeability == Tradeability.None) return false;
-            if (thing.def.BaseMarketValue <= 0.01f) return false;
-            try
-            {
-                return company.traderKind.WillTrade(thing.def);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        private static float UnitPrice(Thing thing)
-        {
-            if (thing == null || thing.def == null) return 0f;
-            float price = thing.MarketValue;
-            float baseValue = thing.def.GetStatValueAbstract(StatDefOf.MarketValue);
-            float current;
-            if (baseValue > 0.01f && TradingManager.Instance != null
-                && TradingManager.Instance.TryGetModifiedPriceFor(thing.def, out current) && current > 0.01f)
-            {
-                price *= current / baseValue;
-            }
-            return Mathf.Max(0.01f, price);
+            WorldResourceLedger ledger = WorldResourceLedger.Instance;
+            if (manager != null && ledger != null) ledger.EnsureInitialized(manager.companies, this, day);
         }
 
         public List<MarketListing> ListingsFor(int companyId)
         {
             List<MarketListing> result = new List<MarketListing>();
-            for (int i = 0; i < listings.Count; i++)
+            WorldResourceLedger ledger = WorldResourceLedger.Instance;
+            IndustrialPlant plant = ledger == null ? null : ledger.PlantFor(companyId);
+            if (plant != null && plant.Product != null && !plant.Suspended)
             {
-                if (listings[i] != null && listings[i].companyId == companyId && listings[i].thing != null)
-                {
-                    result.Add(listings[i]);
-                }
+                Company supplier = TradingManager.Instance.companies.Find(c => c != null && c.loadID == companyId);
+                if (supplier != null && (supplier.faction == null || Faction.OfPlayer == null || !supplier.faction.HostileTo(Faction.OfPlayer)))
+                    result.Add(new MarketListing { companyId = companyId, companyName = supplier.name, PilotProduct = plant.Product,
+                        PilotStock = plant.Available, ProductQuarter = plant.Quarter, unitPrice = WorldResourceLedger.PriceFor(plant.Product) });
             }
             return result;
         }
 
         public bool TryBuy(Company company, MarketListing listing, int qty, Bank bank, int day, out string message)
         {
-            message = null;
-            if (company == null || listing == null || listing.thing == null || bank == null) return false;
-            if (qty <= 0) qty = 1;
-            if (qty > listing.thing.stackCount) qty = listing.thing.stackCount;
-            if (qty <= 0) return false;
-
-            int subtotal = Mathf.CeilToInt(listing.unitPrice * qty);
+            message = "VTEHub.Market.Failed".Translate();
+            if (company == null || listing == null || listing.companyId != company.loadID || bank == null || qty <= 0) return false;
+            WorldResourceLedger ledger = WorldResourceLedger.Instance;
+            if (ledger == null || listing.PilotProduct == null
+                || (company.faction != null && Faction.OfPlayer != null && company.faction.HostileTo(Faction.OfPlayer))) return false;
+            IndustrialPlant supplier = ledger.PlantFor(company.loadID);
+            if (supplier == null || supplier.Suspended || supplier.Quarter != listing.ProductQuarter
+                || supplier.Product != listing.PilotProduct || qty > supplier.Available) return false;
+            float unitPrice = WorldResourceLedger.PriceFor(supplier.Product);
+            double goods = Math.Ceiling(unitPrice * (double)qty);
+            if (!TradeExecutor.PositiveFinite(goods) || goods > int.MaxValue / 2) return false;
+            int subtotal = (int)goods;
             int shipping = ShippingCost(company, subtotal);
             int total = subtotal + shipping;
             if (bank.DepositAmount < total)
             {
                 message = "VTEHub.Market.NotEnoughSilver".Translate();
-                return false;
-            }
-
-            Thing purchased = listing.thing.SplitOff(qty);
-            if (purchased == null)
-            {
-                message = "VTEHub.Market.Failed".Translate();
                 return false;
             }
 
@@ -363,12 +360,10 @@ namespace VTEHub
             float lossChance = Mathf.Clamp(VTEHubMod.MarketLossChance * logisticsIndex * valueFactor, 0f, 0.2f);
             bool willBeLost = rng.NextDouble() < lossChance;
 
-            bank.DepositAmount -= total;
             Map map = Find.AnyPlayerHomeMap;
-            orders.Add(new MarketOrder
+            var order = new MarketOrder
             {
                 companyName = listing.companyName,
-                thing = purchased,
                 deliverDay = day + actualDays,
                 deliverDayMin = day + minDays,
                 deliverDayMax = day + maxDays,
@@ -377,18 +372,17 @@ namespace VTEHub
                 goodsSubtotal = subtotal,
                 shipping = shipping,
                 bankFactionId = bank.parentFaction == null ? -1 : bank.parentFaction.loadID,
-                willBeLost = willBeLost
-            });
-            if (listing.thing.stackCount <= 0) listings.Remove(listing);
-            message = "VTEHub.Market.Ordered".Translate(
-                purchased.LabelCap, qty, total.ToStringMoney(), minDays.ToString(), maxDays.ToString());
+                willBeLost = willBeLost,
+                PilotCompanyId = company.loadID,
+                PilotProduct = supplier.Product,
+                PilotQuantity = qty
+            };
+            string label = listing.Label;
+            if (!ledger.Reserve(order)) return false;
+            bank.DepositAmount -= total;
+            orders.Add(order);
+            message = "VTEHub.Market.Ordered".Translate(label, qty, total.ToStringMoney(), minDays.ToString(), maxDays.ToString());
             return true;
-        }
-
-        public int DaysUntilRefresh(int day)
-        {
-            int next = (day / 15 + 1) * 15;
-            return Mathf.Max(0, next - day);
         }
 
         private static uint Fnv(string text)

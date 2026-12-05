@@ -25,7 +25,12 @@
   <VTEHub.ModelQuarterRevenue>QTD revenue</VTEHub.ModelQuarterRevenue>
   <VTEHub.ModelQuarterProfit>QTD profit</VTEHub.ModelQuarterProfit>
   <VTEHub.LastReportTip>Last quarter {0}: revenue {1}, profit {2}, surprise {3}%</VTEHub.LastReportTip>
-  <VTEHub.QuarterReport>{0} quarter {1} report: revenue {2}, profit {3}</VTEHub.QuarterReport>
+  <VTEHub.FinancialReportTitle>Listed companies: quarterly reports</VTEHub.FinancialReportTitle>
+  <VTEHub.FinancialReportRevisionTitle>Quarterly report revision</VTEHub.FinancialReportRevisionTitle>
+  <VTEHub.NoQuarterProduct>No eligible product</VTEHub.NoQuarterProduct>
+  <VTEHub.FinancialReportLine>{0} · Quarter {1} · {2}\nUnits sold {3}, revenue {4} silver, expenses {5} silver, profit {6} silver</VTEHub.FinancialReportLine>
+  <VTEHub.FinancialReportStock>{0} unsold units written off at {1} silver, {2} units in transit</VTEHub.FinancialReportStock>
+  <VTEHub.FinancialReportRevision>Revision {0}</VTEHub.FinancialReportRevision>
   <VTEHub.Settings.EnableModel>Enable stock price model</VTEHub.Settings.EnableModel>
   <VTEHub.Settings.InvestorCsv>Export rule-based investor CSV</VTEHub.Settings.InvestorCsv>
   <VTEHub.Settings.Volatility>Volatility scale</VTEHub.Settings.Volatility>
@@ -54,7 +59,7 @@
   <VTEHub.Market.NoBank>No bank is available.</VTEHub.Market.NoBank>
   <VTEHub.Market.Bank>Bank: </VTEHub.Market.Bank>
   <VTEHub.Market.Balance>Balance: {0}</VTEHub.Market.Balance>
-  <VTEHub.Market.RefreshIn>Next refresh in {0} days</VTEHub.Market.RefreshIn>
+  <VTEHub.Market.DailySupply>Quarter {0} · Limited daily restock</VTEHub.Market.DailySupply>
   <VTEHub.Market.ShippingHint>Shipping fluctuates with the logistics index, chemfuel price and faction goodwill, minimum 100 silver; delivery takes 1-5 days and packages can be lost; lost packages refund the goods value.</VTEHub.Market.ShippingHint>
   <VTEHub.Market.Quantity>Qty</VTEHub.Market.Quantity>
   <VTEHub.Market.Item>Item</VTEHub.Market.Item>
@@ -125,4 +130,7 @@
   <VTEHub.Book.Estimate>Avg {0} | {1}</VTEHub.Book.Estimate>
   <VTEHub.Book.NoDaily>Daily candles start at the next full opening.</VTEHub.Book.NoDaily>
   <VTEHub.Book.Ohlc>O {0}  H {1}  L {2}  C {3}</VTEHub.Book.Ohlc>
+  <VTEHub.Industry.Listing>Pilot · {0}</VTEHub.Industry.Listing>
+  <VTEHub.Industry.Stockout>Out of stock</VTEHub.Industry.Stockout>
+  <VTEHub.Industry.Limited>Above stock</VTEHub.Industry.Limited>
 </LanguageData>

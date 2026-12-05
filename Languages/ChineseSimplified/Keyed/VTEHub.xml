@@ -25,7 +25,12 @@
   <VTEHub.ModelQuarterRevenue>本季营收</VTEHub.ModelQuarterRevenue>
   <VTEHub.ModelQuarterProfit>本季利润</VTEHub.ModelQuarterProfit>
   <VTEHub.LastReportTip>上季（第 {0} 季度）：营收 {1}，利润 {2}，超预期 {3}%</VTEHub.LastReportTip>
-  <VTEHub.QuarterReport>{0} 第 {1} 季度财报：营收 {2}，利润 {3}</VTEHub.QuarterReport>
+  <VTEHub.FinancialReportTitle>上市公司季度财报</VTEHub.FinancialReportTitle>
+  <VTEHub.FinancialReportRevisionTitle>季度财报修订</VTEHub.FinancialReportRevisionTitle>
+  <VTEHub.NoQuarterProduct>无合规挂牌商品</VTEHub.NoQuarterProduct>
+  <VTEHub.FinancialReportLine>{0} · 第 {1} 季度 · {2}\n销量 {3}，营收 {4} 银，成本 {5} 银，利润 {6} 银</VTEHub.FinancialReportLine>
+  <VTEHub.FinancialReportStock>未售报废 {0} 件，报废成本 {1} 银，待交割 {2} 件</VTEHub.FinancialReportStock>
+  <VTEHub.FinancialReportRevision>第 {0} 次修订</VTEHub.FinancialReportRevision>
   <VTEHub.Settings.EnableModel>启用股票价格模型</VTEHub.Settings.EnableModel>
   <VTEHub.Settings.InvestorCsv>导出规则投资者 CSV</VTEHub.Settings.InvestorCsv>
   <VTEHub.Settings.Volatility>波动倍率</VTEHub.Settings.Volatility>
@@ -54,7 +59,7 @@
   <VTEHub.Market.NoBank>当前没有可用的银行。</VTEHub.Market.NoBank>
   <VTEHub.Market.Bank>银行：</VTEHub.Market.Bank>
   <VTEHub.Market.Balance>余额：{0}</VTEHub.Market.Balance>
-  <VTEHub.Market.RefreshIn>下次刷新：{0} 天后</VTEHub.Market.RefreshIn>
+  <VTEHub.Market.DailySupply>第 {0} 季度 · 每日限量补货</VTEHub.Market.DailySupply>
   <VTEHub.Market.ShippingHint>运费随物流指数、燃油价格和派系好感浮动，最低 100 银；到货 1~5 天，有概率丢件；丢件全额赔付货值。</VTEHub.Market.ShippingHint>
   <VTEHub.Market.Quantity>数量</VTEHub.Market.Quantity>
   <VTEHub.Market.Item>商品</VTEHub.Market.Item>
@@ -125,4 +130,7 @@
   <VTEHub.Book.Estimate>均价 {0}｜{1}</VTEHub.Book.Estimate>
   <VTEHub.Book.NoDaily>从下一次完整开盘开始记录日 K。</VTEHub.Book.NoDaily>
   <VTEHub.Book.Ohlc>开 {0}  高 {1}  低 {2}  收 {3}</VTEHub.Book.Ohlc>
+  <VTEHub.Industry.Listing>试点 · {0}</VTEHub.Industry.Listing>
+  <VTEHub.Industry.Stockout>缺货</VTEHub.Industry.Stockout>
+  <VTEHub.Industry.Limited>数量超库存</VTEHub.Industry.Limited>
 </LanguageData>

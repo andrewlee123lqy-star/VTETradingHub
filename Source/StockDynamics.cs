@@ -21,6 +21,39 @@ namespace VTEHub
         Contraband
     }
 
+    // 财报按公司和销售季度归档。仍在运输的订单可按原季度修订财报。
+    public sealed class CompanyQuarterReport : IExposable
+    {
+        public int Quarter, InTransit, Unsold, Revision;
+        public ThingDef Product;
+        public double Revenue, Expense, WriteOff;
+        public float Units;
+        public double Profit { get { return Revenue - Expense; } }
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref Quarter, "quarter");
+            Scribe_Defs.Look(ref Product, "product");
+            Scribe_Values.Look(ref InTransit, "inTransit");
+            Scribe_Values.Look(ref Unsold, "unsold");
+            Scribe_Values.Look(ref Revision, "revision");
+            Scribe_Values.Look(ref Revenue, "revenue");
+            Scribe_Values.Look(ref Expense, "expense");
+            Scribe_Values.Look(ref WriteOff, "writeOff");
+            Scribe_Values.Look(ref Units, "units");
+        }
+
+        public string Line(string companyName)
+        {
+            string product = Product == null ? "VTEHub.NoQuarterProduct".Translate().ToString() : Product.LabelCap.ToString();
+            string line = "VTEHub.FinancialReportLine".Translate(companyName, Quarter + 1, product, Units.ToString("F0"),
+                Revenue.ToString("F2"), Expense.ToString("F2"), Profit.ToString("F2")).ToString();
+            line += "\n" + "VTEHub.FinancialReportStock".Translate(Unsold, WriteOff.ToString("F2"), InTransit);
+            if (Revision > 0) line += "\n" + "VTEHub.FinancialReportRevision".Translate(Revision);
+            return line;
+        }
+    }
+
     // 每家公司一份的旁路状态。故意不改 VTE 的 Company 字段，避免动它的存档结构。
     public class StockState : IExposable
     {
@@ -53,6 +86,8 @@ namespace VTEHub
         public float lastReportCost;
         public float lastReportProfit;
         public float lastReportSurprise;
+        public bool mainProductAccounting;
+        public List<CompanyQuarterReport> quarterlyReports = new List<CompanyQuarterReport>();
 
         public void ExposeData()
         {
@@ -81,8 +116,11 @@ namespace VTEHub
             Scribe_Values.Look(ref lastReportCost, "lastReportCost", 0f);
             Scribe_Values.Look(ref lastReportProfit, "lastReportProfit", 0f);
             Scribe_Values.Look(ref lastReportSurprise, "lastReportSurprise", 0f);
+            Scribe_Values.Look(ref mainProductAccounting, "mainProductAccounting", false);
+            Scribe_Collections.Look(ref quarterlyReports, "quarterlyReports", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
+                if (quarterlyReports == null) quarterlyReports = new List<CompanyQuarterReport>();
                 // v1.1 老存档没有 baseUnitPrice，用成本反推一个可用值
                 if (baseUnitPrice <= 0f) baseUnitPrice = unitCost > 0f ? unitCost / 0.65f : 50f;
                 if (fixedCost <= 0f) fixedCost = Mathf.Max(0f, capacity * (baseUnitPrice - unitCost)) * 0.4f;
@@ -97,9 +135,6 @@ namespace VTEHub
         private Dictionary<int, StockState> states = new Dictionary<int, StockState>();
         private List<int> stateKeys = new List<int>();
         private List<StockState> stateValues = new List<StockState>();
-
-        private static int cachedIndexDay = -1;
-        private static float[] cachedIndices = new float[8];
 
         public StockDynamicsComponent()
         {
@@ -144,10 +179,10 @@ namespace VTEHub
         public void ApplyDaily(Company company, int day)
         {
             if (company == null) return;
-            if (!VTEHubMod.StockModelEnabled) return;
             StockState state = GetState(company);
             if (state == null) return;
             Step(company, state, day);
+            if (!VTEHubMod.StockModelEnabled) return;
 
             // VTE 在本 tick 早些时候已经记录过收盘价；用模型结算后的最终价覆盖当天记录
             if (company.recorder != null && company.recorder.records != null)
@@ -167,67 +202,27 @@ namespace VTEHub
                 return;
             }
             if (day <= s.lastDay) return;
-            // 读档跨了很多天时只补一步，避免一次性跑几十天
+            WorldResourceLedger ledger = WorldResourceLedger.Instance;
+            IndustrialPlant plant = ledger == null ? null : ledger.PlantFor(company.loadID);
+            if (plant == null) return;
+            // 日结只消费一次已结算的经营账。季度边界由账本先归档旧货，再切换商品。
             s.lastDay = day;
-
-            // 1 quadrum = 15 游戏日，日界时先结算上一季度
-            int quarter = day / 15;
-            if (s.quarterId < 0)
-            {
-                s.quarterId = quarter;
-            }
-            else if (quarter != s.quarterId)
-            {
-                CloseQuarter(company, s);
-                s.quarterId = quarter;
-                s.quarterRevenue = 0f;
-                s.quarterCost = 0f;
-                s.quarterProfit = 0f;
-                s.quarterUnits = 0f;
-            }
-
-            float index = SectorIndex((StockSector)s.sector, day);
-            float goodwill = 0.5f;
-            if (company.faction != null && Faction.OfPlayer != null && company.faction.HasGoodwill)
-            {
-                goodwill = Mathf.InverseLerp(-100f, 100f, company.faction.PlayerGoodwill);
-            }
-
-            // 最小经营模型：产能 -> 库存 -> 销量 -> 利润
-            float pressure = VTEHubMod.OperatingPressure;
-            float production = s.capacity * Rand.Range(0.85f, 1.15f);
-            float demandShock;
-            float roll = Rand.Value;
-            float slumpChance = 0.12f * pressure;
-            float boomChance = 0.05f * pressure;
-            if (roll < slumpChance) demandShock = Rand.Range(0.2f, 0.6f);
-            else if (roll < slumpChance + boomChance) demandShock = Rand.Range(1.3f, 1.8f);
-            else demandShock = Rand.Range(0.85f, 1.15f);
-            float demand = s.capacity * Rand.Range(0.8f, 1.2f) * Mathf.Lerp(0.8f, 1.2f, goodwill) * demandShock;
-            s.inventory += production;
-            float sales = Mathf.Min(s.inventory, demand);
-            s.inventory -= sales;
-            // 超过 8 天库存的部分按 10%/日损耗，避免库存无限累积
-            float spoilage = Mathf.Max(0f, s.inventory - s.capacity * 8f) * 0.1f;
-            s.inventory -= spoilage;
-
-            // 营收 = 实际销量 × VTE 行业动态商品价；成本 = 产出/损耗成本 + 固定运营成本
-            float dynamicUnitPrice = Mathf.Max(0.01f, s.baseUnitPrice * index);
-            float revenue = sales * dynamicUnitPrice;
-            float dailyUnitCost = s.unitCost;
-            if (Rand.Chance(0.04f * pressure)) dailyUnitCost *= Rand.Range(1.15f, 1.5f);
-            float cost = (production + spoilage) * dailyUnitCost + s.fixedCost * pressure;
-            float profit = revenue - cost;
+            s.inventory = plant.Suspended ? 0 : plant.Available;
+            if (!s.mainProductAccounting || s.quarterId != plant.Quarter) ResetQuarter(s, plant.Quarter);
+            float revenue = (float)plant.DailyRevenue;
+            float cost = (float)plant.DailyExpense;
             s.quarterRevenue += revenue;
             s.quarterCost += cost;
-            s.quarterProfit += profit;
-            s.quarterUnits += sales;
-            s.smoothedProfit = Mathf.Lerp(s.smoothedProfit, profit, 0.1f);
+            s.quarterProfit = s.quarterRevenue - s.quarterCost;
+            s.quarterUnits += plant.DailySales;
+            if (!VTEHubMod.StockModelEnabled) return;
+            s.smoothedProfit = Mathf.Lerp(s.smoothedProfit, revenue - cost, 0.1f);
 
             // 利润相对“初始市值/30”的倍数，限制在 0.5~1.5，避免锚被短期利润拉爆
             float baselineProfit = Mathf.Max(1f, s.initialCap / 30f);
             float profitFactor = Mathf.Clamp(s.smoothedProfit / baselineProfit, 0.5f, 1.5f);
-            float inventoryFactor = Mathf.Clamp(1.05f - 0.1f * (s.inventory / Mathf.Max(1f, s.capacity * 5f)), 0.85f, 1.1f);
+            float capacity = plant.SupplyCapacity;
+            float inventoryFactor = Mathf.Clamp(1.05f - 0.1f * (s.inventory / Mathf.Max(1f, capacity * 5f)), 0.85f, 1.1f);
             float targetAnchor = s.initialCap * (0.7f + 0.3f * profitFactor) * inventoryFactor / Mathf.Max(1f, s.shareCount);
             targetAnchor = Mathf.Clamp(targetAnchor, 1f, 100000f);
             s.anchor = Mathf.Lerp(s.anchor, targetAnchor, 0.05f);
@@ -263,31 +258,69 @@ namespace VTEHub
             s.prevClose = newPrice;
         }
 
-        private void CloseQuarter(Company company, StockState s)
+        private static void ResetQuarter(StockState state, int quarter)
         {
-            float baseline = Mathf.Max(1f, s.initialCap / 2f); // 30 天市值对应 15 天基准利润
-            s.lastReportQuarter = s.quarterId;
-            s.lastReportRevenue = s.quarterRevenue;
-            s.lastReportCost = s.quarterCost;
-            s.lastReportProfit = s.quarterProfit;
-            s.lastReportSurprise = s.quarterProfit / baseline - 1f;
+            state.quarterId = quarter;
+            state.quarterRevenue = state.quarterCost = state.quarterProfit = state.quarterUnits = 0f;
+            state.mainProductAccounting = true;
+        }
 
-            // 财报超预期/不及预期，给内在价值一次有限的修正
-            float factor = Mathf.Clamp(1f + 0.25f * s.lastReportSurprise, 0.85f, 1.15f);
-            s.anchor = Mathf.Clamp(s.anchor * factor, 1f, 100000f);
-
-            // 只给持股或关注新闻的公司发提示，避免 30 家公司刷屏
-            bool notify = company != null && (company.playerFollowsNews
-                || (company.sharesHeldByPlayer != null && company.sharesHeldByPlayer.Count > 0));
-            if (notify)
+        internal CompanyQuarterReport CloseProductQuarter(Company company, IndustrialPlant plant, int unsold, double writeOff, int nextQuarter)
+        {
+            StockState state = GetState(company);
+            if (!state.mainProductAccounting || state.quarterId != plant.Quarter) ResetQuarter(state, plant.Quarter);
+            var report = new CompanyQuarterReport
             {
-                Messages.Message("VTEHub.QuarterReport".Translate(
-                    company.name,
-                    (s.quarterId + 1).ToString(),
-                    Mathf.RoundToInt(s.quarterRevenue).ToStringMoney(),
-                    Mathf.RoundToInt(s.quarterProfit).ToStringMoney()),
-                    MessageTypeDefOf.SilentInput);
+                Quarter = plant.Quarter,
+                Product = plant.Product,
+                InTransit = plant.InTransit,
+                Unsold = unsold,
+                WriteOff = writeOff,
+                Revenue = state.quarterRevenue + plant.DailyRevenue,
+                Expense = state.quarterCost + plant.DailyExpense,
+                Units = state.quarterUnits + plant.DailySales
+            };
+            state.quarterlyReports.Add(report);
+            UpdateLastReport(state, report);
+            if (VTEHubMod.StockModelEnabled)
+            {
+                float factor = Mathf.Clamp(1f + 0.25f * state.lastReportSurprise, 0.85f, 1.15f);
+                state.anchor = Mathf.Clamp(state.anchor * factor, 1f, 100000f);
             }
+            ResetQuarter(state, nextQuarter);
+            return report;
+        }
+
+        private static void UpdateLastReport(StockState state, CompanyQuarterReport report)
+        {
+            state.lastReportQuarter = report.Quarter;
+            state.lastReportRevenue = (float)report.Revenue;
+            state.lastReportCost = (float)report.Expense;
+            state.lastReportProfit = (float)report.Profit;
+            state.lastReportSurprise = state.lastReportProfit / Mathf.Max(1f, state.initialCap / 2f) - 1f;
+        }
+
+        internal CompanyQuarterReport ReportFor(int companyId, int quarter)
+        {
+            StockState state;
+            return states.TryGetValue(companyId, out state) && state != null
+                ? state.quarterlyReports.Find(report => report.Quarter == quarter) : null;
+        }
+
+        internal CompanyQuarterReport ReviseQuarter(MarketOrder order)
+        {
+            StockState state = states[order.PilotCompanyId];
+            CompanyQuarterReport report = ReportFor(order.PilotCompanyId, order.ProductQuarter);
+            report.InTransit -= order.PilotQuantity;
+            report.Expense += order.PilotCost;
+            if (!order.willBeLost)
+            {
+                report.Revenue += order.goodsSubtotal;
+                report.Units += order.PilotQuantity;
+            }
+            report.Revision++;
+            if (state.lastReportQuarter == report.Quarter) UpdateLastReport(state, report);
+            return report;
         }
 
         private StockState CreateState(Company company)
@@ -379,45 +412,6 @@ namespace VTEHub
             }
         }
 
-        private static float SectorIndex(StockSector sector, int day)
-        {
-            int idx = (int)sector;
-            if (day != cachedIndexDay)
-            {
-                cachedIndexDay = day;
-                for (int i = 0; i < cachedIndices.Length; i++) cachedIndices[i] = 0f;
-            }
-            if (cachedIndices[idx] > 0f) return cachedIndices[idx];
-            if (TradingManager.Instance == null)
-            {
-                cachedIndices[idx] = 1f;
-                return 1f;
-            }
-            List<ThingDef> things = new List<ThingDef>();
-            CollectSectorThings(sector, things);
-            float sum = 0f;
-            int count = 0;
-            for (int i = 0; i < things.Count; i++)
-            {
-                ThingDef def = things[i];
-                if (def == null) continue;
-                try
-                {
-                    float baseValue = def.GetStatValueAbstract(StatDefOf.MarketValue);
-                    if (baseValue <= 0.01f) continue;
-                    float current;
-                    if (!TradingManager.Instance.TryGetModifiedPriceFor(def, out current) || current <= 0f) current = baseValue;
-                    sum += Mathf.Clamp(current / baseValue, 0.25f, 4f);
-                    count++;
-                }
-                catch (Exception)
-                {
-                }
-            }
-            cachedIndices[idx] = count > 0 ? Mathf.Clamp(sum / count, 0.5f, 2f) : 1f;
-            return cachedIndices[idx];
-        }
-
         private static float BasketPrice(StockSector sector)
         {
             List<ThingDef> things = new List<ThingDef>();
@@ -471,13 +465,16 @@ namespace VTEHub
             TradingManager manager = TradingManager.Instance;
             if (manager == null || manager.companies == null) return;
 
-            // 保留经营模型的日界，交易时段和代理收盘由盘口组件处理。
+            int day = ticks / GenDate.TicksPerDay;
+            bool dayBoundary = ticks % GenDate.TicksPerDay == 0;
+            WorldResourceLedger ledger = WorldResourceLedger.Instance;
+            if (ledger != null && (dayBoundary || !ledger.HasSyncedCompanies))
+                ledger.EnsureInitialized(manager.companies, MarketplaceComponent.Instance, day);
+
+            // 先从统一库存结算经营账，再将当日营收和成本计入股票模型。
             StockDynamicsComponent dynamics = StockDynamicsComponent.Instance;
-            if (ticks % GenDate.TicksPerDay == 0 && VTEHubMod.StockModelEnabled && dynamics != null)
-            {
-                int day = ticks / GenDate.TicksPerDay;
-                foreach (Company company in manager.companies) dynamics.ApplyDaily(company, day);
-            }
+            if (dayBoundary && ledger != null && dynamics != null)
+                ledger.SettleDay(manager.companies, dynamics, day);
             StockMarketSession market = StockMarketSession.CurrentMarket;
             if (market != null) market.UpdateSession(manager.companies);
         }
