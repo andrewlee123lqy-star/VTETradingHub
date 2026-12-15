@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>VTETradingHub</AssemblyName>
+    <RootNamespace>VTEHub</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <OutputPath>Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- Vanilla Trading Expanded 1.7 reuses its 1.6 assembly via its loadFolders.xml.
+         Default assumes this repo is installed as <Steam>/steamapps/common/RimWorld/Mods/VTETradingHub.
+         For another checkout location override with: -p:VteReference=<full path to VanillaTradingExpanded.dll> -->
+    <VteReference Condition="'$(VteReference)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\workshop\content\294100\2785616901\1.6\Assemblies\VanillaTradingExpanded.dll</VteReference>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Source\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" ExcludeAssets="runtime" />
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.4" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="VanillaTradingExpanded">
+      <HintPath>$(VteReference)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

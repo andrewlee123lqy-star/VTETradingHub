@@ -15,7 +15,7 @@ namespace VTEHub
     {
         static VTEHubBootstrap()
         {
-            new Harmony("lqy.vte.tradinghub").PatchAll();
+            new Harmony("lqy.vte.tradinghub").PatchAll(typeof(VTEHubBootstrap).Assembly);
         }
     }
 

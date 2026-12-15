@@ -2,8 +2,8 @@
 
 把 Vanilla Trading Expanded（VTE）的行情、新闻、股票、K 线、合约和银行合并到一个窗口，并在此基础上增加股票模型、银行存款利息和在线商城。
 
-- 当前版本：**1.11.2**
-- 适用游戏：**RimWorld 1.6.x**（开发与校验版本 1.6.4871）
+- 当前版本：**1.11.3**
+- 适用游戏：**RimWorld 1.7.x**（本地验证版本 1.7.5028 / Waylith）
 - 依赖：[Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)、[Vanilla Trading Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=2785616901)
 - 加载顺序：Harmony → Vanilla Trading Expanded → VTETradingHub
 
@@ -15,25 +15,28 @@
 
 ## 当前版本状态
 
-1.11.2 每季度从公司的可售目录轮换一种主营商品。季末按该商品归档财报和余货损失，跨季交割回写原季度。商城与股票财报共用经营账，原版轨道贸易独立运行。
+1.11.3 在 1.11.2 的功能基础上完成 RimWorld 1.7.5028 / .NET 10 重编译。每季度从公司的可售目录轮换一种主营商品，季末按该商品归档财报和余货损失，跨季交割回写原季度。商城与股票财报共用经营账，原版轨道贸易独立运行。
 
 已经验证的部分：
 
-- 全部源码在 RimWorld 1.6 的 `Assembly-CSharp.dll`、VTE 1.6 DLL、Harmony 1.6 下编译通过
-- 用真实程序集加载并执行 `PatchAll` 通过
-- 股票模型、银行存款利率、手续费曲线和贷款下限做过离线数值验证
-- 规则投资者通过了离线策略、结算、CSV 与 Scribe 序列化往返检查。1.9.0 实机日结的成交记录与存档中的现金、持仓和成本一致。
-- 1.10.0 离线检查覆盖开收盘边界、跨档买卖、盘中保存与读取、日 K 和代理收盘结算。实机连续两次收盘为 32 只股票各写入两根日 K，192 条代理 CSV 记录的收盘价与存档一致。1.9.0 的代理现金、持仓与成本已在升级读档后延续。
-- 1.11.0 的 10 钢材订单在实机完成预留、空投和库存结账，CSV v2 通过 Python 回放。
-- 1.11.1 的实际存档确认 32 家公司各一条挂牌，100 火鸡肉完成下单、预留与空投。新经营账与财报及 CSV v2 一致。
-- 1.11.2 离线检查覆盖 32 家公司的类别内轮换、季末报废、在途货的送达及丢件修订、Scribe 往返，并使用旧实机存档组件验证迁移。
+- 1.11.3 源码在 RimWorld 1.7.5028 引用程序集、`Krafs.Rimworld.Ref 1.7.5028`、Harmony 3.0.0-rc.4 与 VTE（1.7 版实际使用的 1.6 程序集）下编译通过（0 警告 0 错误）
+- 1.11.3 已将 `Harmony.PatchAll()` 改为显式 `PatchAll(typeof(VTEHubBootstrap).Assembly)`，避免 Harmony 3 的自动程序集检测过时警告
+- 1.11.3 随 Combat Extended 17.0、VTE 1.7.0 等 45 个启用项在 RimWorld 1.7.5028 中完成主菜单/全部 Def 与静态构造加载，未出现该模组的错误
+- 以下为 1.11.2 及更早在 1.6 的历史验证，保留作为功能参考；**没有在 1.7 中逐项重跑这些玩法验证**：
+  - 股票模型、银行存款利率、手续费曲线和贷款下限做过离线数值验证
+  - 规则投资者通过了离线策略、结算、CSV 与 Scribe 序列化往返检查；1.9.0 实机日结的成交记录与存档中的现金、持仓和成本一致
+  - 1.10.0 离线检查覆盖开收盘边界、跨档买卖、盘中保存与读取、日 K 和代理收盘结算；实机连续两次收盘为 32 只股票各写入两根日 K
+  - 1.11.0 的 10 钢材订单在实机完成预留、空投和库存结账，CSV v2 通过 Python 回放
+  - 1.11.1 的实际存档确认 32 家公司各一条挂牌，100 火鸡肉完成下单、预留与空投
+  - 1.11.2 离线检查覆盖 32 家公司的类别内轮换、季末报废、在途货的送达及丢件修订、Scribe 往返
 
 尚未完成的部分：
 
 - 交易中心各页签的最终 UI 排版没有逐页实机走查
 - 1.11.2 的首次实机换季、财报信件和跨季空投尚待验收
 - 五档实际下单和原生入口点击尚待实机验收
-- 没有做 1.7 适配或测试
+- 1.7 下的银行、股票、商城、K 线、设置页和旧存档迁移尚未逐页实机走查
+- 1.11.3 仅针对 1.7（net10.0）编译，不再提供 1.6 兼容构建
 
 建议使用前备份存档；如果出现红字，请提交 `Player.log` 和相关截图。
 
@@ -145,32 +148,25 @@
 
 ## 编译
 
-仓库中的 `Assemblies/VTETradingHub.dll` 已编译。需要自行重编时：
+仓库中的 `Assemblies/VTETradingHub.dll` 已按 RimWorld 1.7.5028 重新编译。需要自行重编时，使用仓库根目录的 `VTETradingHub.csproj`（.NET 10 SDK）：
 
-- 源文件：`Source/*.cs`
-- 目标框架：.NET Framework 4.x，C# 5 语法
-- 引用：RimWorld 1.6 的 `Assembly-CSharp.dll`、`UnityEngine*.dll`、`netstandard.dll`、`System.Runtime.dll`，Harmony 的 `0Harmony.dll`，VTE 的 `VanillaTradingExpanded.dll`
+```powershell
+dotnet build .\VTETradingHub.csproj -c Release
+```
 
-编译命令示意：
+- 依赖通过 NuGet 还原 `Krafs.Rimworld.Ref 1.7.5028` 与 `Lib.Harmony 3.0.0-rc.4`（仅编译引用，运行时由游戏/模组提供）。
+- `VanillaTradingExpanded.dll` 需来自已安装的 VTE。VTE 1.7 的 `loadFolders.xml` 仍指向其 `1.6/Assemblies/VanillaTradingExpanded.dll`，本项目与该实际加载的程序集编译匹配。
+- csproj 默认假设本仓库位于 `<Steam>/steamapps/common/RimWorld/Mods/VTETradingHub`。若仓库在其他位置，请传入：
 
-```bash
-csc -target:library -out:Assemblies/VTETradingHub.dll \
-  -reference:Assembly-CSharp.dll \
-  -reference:UnityEngine.dll \
-  -reference:UnityEngine.CoreModule.dll \
-  -reference:UnityEngine.IMGUIModule.dll \
-  -reference:UnityEngine.TextRenderingModule.dll \
-  -reference:netstandard.dll \
-  -reference:System.Runtime.dll \
-  -reference:0Harmony.dll \
-  -reference:VanillaTradingExpanded.dll \
-  Source/*.cs
+```powershell
+dotnet build .\VTETradingHub.csproj -c Release -p:VteReference="C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2785616901\1.6\Assemblies\VanillaTradingExpanded.dll"
 ```
 
 ## 文件结构
 
 ```
 VTETradingHub/
+├─ VTETradingHub.csproj  # .NET 10 / RimWorld 1.7 构建
 ├─ About/About.xml
 ├─ Assemblies/VTETradingHub.dll
 ├─ Languages/ChineseSimplified/Keyed/VTEHub.xml
@@ -186,7 +182,7 @@ VTETradingHub/
 
 ## 已知限制
 
-- 强依赖 VTE 1.6 的窗口和类型；VTE 更新后可能需要重新适配
+- 强依赖 VTE 的窗口和类型；VTE 更新其程序集后可能需要重新适配。当前 1.7 的 VTE 仍通过 `loadFolders.xml` 加载 1.6 程序集
 - 银行窗口利息行通过反射读取 `Window_Bank.bank` 字段，VTE 改字段名会失效
 - 商城自动选品限于可按件数交付的标准堆叠商品；有独特属性的装备、动物和其他个体商品由原版贸易处理
 - 公司账本的玩家交易入口为在线商城，下单后以空投交割
@@ -195,6 +191,7 @@ VTETradingHub/
 
 ## 版本记录
 
+- **1.11.3**：RimWorld 1.7.5028 / .NET 10 重新编译；显式 Harmony 程序集 `PatchAll`；补齐 1.7 声明与 SDK 风格构建文件
 - **1.11.2**：主营类别内季度轮换、季末财报与余货报废、跨季订单修订原财报
 - **1.11.1**：每家公司固定一种商城商品，统一模拟销量、商城库存与股票财报
 - **1.11.0**：钢材与零部件统一库存试点、关联财报与投资者 CSV v2
