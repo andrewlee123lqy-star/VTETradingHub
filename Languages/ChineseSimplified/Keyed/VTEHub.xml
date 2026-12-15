@@ -114,6 +114,8 @@
   <VTEHub.Settings.MarketBaseShipping>基础运费率</VTEHub.Settings.MarketBaseShipping>
   <VTEHub.Settings.MarketLogisticsVolatility>物流波动</VTEHub.Settings.MarketLogisticsVolatility>
   <VTEHub.Settings.MarketLossChance>基础丢件率</VTEHub.Settings.MarketLossChance>
+  <VTEHub.Settings.EnableDailyNews>启用每日 5–10 条新闻</VTEHub.Settings.EnableDailyNews>
+  <VTEHub.Settings.DailyNewsImpactScale>每日新闻价格影响倍率</VTEHub.Settings.DailyNewsImpactScale>
   <VTEHub.Span1>日 K</VTEHub.Span1>
   <VTEHub.Book.Open>开市</VTEHub.Book.Open>
   <VTEHub.Book.Closed>已闭市</VTEHub.Book.Closed>

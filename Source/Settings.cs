@@ -19,6 +19,8 @@ namespace VTEHub
         public float marketBaseShipping = 0.5f;
         public float marketLogisticsVolatility = 1f;
         public float marketLossChance = 0.05f;
+        public bool enableDailyNews = true;
+        public float dailyNewsImpactScale = 0.35f;
 
         public override void ExposeData()
         {
@@ -36,6 +38,8 @@ namespace VTEHub
             Scribe_Values.Look(ref marketBaseShipping, "marketBaseShipping", 0.5f);
             Scribe_Values.Look(ref marketLogisticsVolatility, "marketLogisticsVolatility", 1f);
             Scribe_Values.Look(ref marketLossChance, "marketLossChance", 0.05f);
+            Scribe_Values.Look(ref enableDailyNews, "enableDailyNews", true);
+            Scribe_Values.Look(ref dailyNewsImpactScale, "dailyNewsImpactScale", 0.35f);
         }
     }
 
@@ -113,6 +117,16 @@ namespace VTEHub
             get { return Settings == null ? 0.05f : Mathf.Clamp(Settings.marketLossChance, 0f, 0.2f); }
         }
 
+        public static bool DailyNewsEnabled
+        {
+            get { return Settings == null || Settings.enableDailyNews; }
+        }
+
+        public static float DailyNewsImpactScale
+        {
+            get { return Settings == null ? 0.35f : Mathf.Clamp(Settings.dailyNewsImpactScale, 0.1f, 1f); }
+        }
+
         public override string SettingsCategory()
         {
             return "VTE 贸易中心";
@@ -155,6 +169,13 @@ namespace VTEHub
                 list.Label("VTEHub.Settings.MarketLossChance".Translate() + " " + Settings.marketLossChance.ToStringPercent());
                 Settings.marketLossChance = list.Slider(Settings.marketLossChance, 0f, 0.2f);
             }
+            list.GapLine();
+            list.CheckboxLabeled("VTEHub.Settings.EnableDailyNews".Translate(), ref Settings.enableDailyNews);
+            if (Settings.enableDailyNews)
+            {
+                list.Label("VTEHub.Settings.DailyNewsImpactScale".Translate() + " " + Settings.dailyNewsImpactScale.ToStringPercent());
+                Settings.dailyNewsImpactScale = list.Slider(Settings.dailyNewsImpactScale, 0.1f, 1f);
+            }
             if (list.ButtonText("VTEHub.Settings.Reset".Translate()))
             {
                 Settings.enableStockModel = true;
@@ -170,6 +191,8 @@ namespace VTEHub
                 Settings.marketBaseShipping = 0.5f;
                 Settings.marketLogisticsVolatility = 1f;
                 Settings.marketLossChance = 0.05f;
+                Settings.enableDailyNews = true;
+                Settings.dailyNewsImpactScale = 0.35f;
             }
             list.End();
         }

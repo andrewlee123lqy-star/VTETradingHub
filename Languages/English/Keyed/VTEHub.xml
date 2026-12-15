@@ -114,6 +114,8 @@
   <VTEHub.Settings.MarketBaseShipping>Base shipping rate</VTEHub.Settings.MarketBaseShipping>
   <VTEHub.Settings.MarketLogisticsVolatility>Logistics volatility</VTEHub.Settings.MarketLogisticsVolatility>
   <VTEHub.Settings.MarketLossChance>Base loss chance</VTEHub.Settings.MarketLossChance>
+  <VTEHub.Settings.EnableDailyNews>Enable daily 5-10 news events</VTEHub.Settings.EnableDailyNews>
+  <VTEHub.Settings.DailyNewsImpactScale>Daily news price-impact scale</VTEHub.Settings.DailyNewsImpactScale>
   <VTEHub.Span1>1 day</VTEHub.Span1>
   <VTEHub.Book.Open>Open</VTEHub.Book.Open>
   <VTEHub.Book.Closed>Closed</VTEHub.Book.Closed>

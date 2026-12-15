@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <VTEHub.Sector.General>General</VTEHub.Sector.General>
+  <VTEHub.Sector.Materials>Materials</VTEHub.Sector.Materials>
+  <VTEHub.Sector.Food>Food</VTEHub.Sector.Food>
+  <VTEHub.Sector.Arms>Arms</VTEHub.Sector.Arms>
+  <VTEHub.Sector.Apparel>Apparel</VTEHub.Sector.Apparel>
+  <VTEHub.Sector.Medical>Medical</VTEHub.Sector.Medical>
+  <VTEHub.Sector.Luxury>Luxury</VTEHub.Sector.Luxury>
+  <VTEHub.Sector.Contraband>Contraband</VTEHub.Sector.Contraband>
+</LanguageData>

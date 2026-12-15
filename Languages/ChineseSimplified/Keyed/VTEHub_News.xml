@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <VTEHub.Sector.General>综合</VTEHub.Sector.General>
+  <VTEHub.Sector.Materials>材料</VTEHub.Sector.Materials>
+  <VTEHub.Sector.Food>食品</VTEHub.Sector.Food>
+  <VTEHub.Sector.Arms>军工</VTEHub.Sector.Arms>
+  <VTEHub.Sector.Apparel>服装</VTEHub.Sector.Apparel>
+  <VTEHub.Sector.Medical>医疗</VTEHub.Sector.Medical>
+  <VTEHub.Sector.Luxury>奢侈品</VTEHub.Sector.Luxury>
+  <VTEHub.Sector.Contraband>违禁品</VTEHub.Sector.Contraband>
+
+
+  <VTEHub.News.CompanyAnalystUpgrade>多家券商上调 {0} 的评级至「增持」，认为其利润率正在改善。</VTEHub.News.CompanyAnalystUpgrade>
+  <VTEHub.News.CompanyAnalystDowngrade>分析师下调 {0} 的评级，警告其增长动能可能已经见顶。</VTEHub.News.CompanyAnalystDowngrade>
+  <VTEHub.News.CompanyBuyback>{0} 宣布回购股份并提高股东回报，市场情绪受到提振。</VTEHub.News.CompanyBuyback>
+  <VTEHub.News.CompanyCEOChange>{0} 宣布管理层重大调整，新任首席执行官将重塑公司战略。</VTEHub.News.CompanyCEOChange>
+  <VTEHub.News.CompanyLaborStrike>{0} 的多个生产基地爆发罢工，短期交付与产能受到冲击。</VTEHub.News.CompanyLaborStrike>
+  <VTEHub.News.CompanyProductRecall>{0} 因质量问题召回一批主营商品，面临赔偿与声誉损失。</VTEHub.News.CompanyProductRecall>
+  <VTEHub.News.CompanyFactoryAccident>{0} 的一座工厂发生事故并停产检修，本季产量预计下滑。</VTEHub.News.CompanyFactoryAccident>
+  <VTEHub.News.CompanyContractWin>{0} 赢得多年度大额供货合同，未来营收可见度显著提升。</VTEHub.News.CompanyContractWin>
+  <VTEHub.News.CompanyLawsuit>{0} 遭遇集体诉讼，潜在赔偿与合规成本令投资者保持谨慎。</VTEHub.News.CompanyLawsuit>
+  <VTEHub.News.CompanyRegulatoryProbe>监管机构对 {0} 启动调查，市场担忧其业务模式面临限制。</VTEHub.News.CompanyRegulatoryProbe>
+  <VTEHub.News.CompanyTechBreakthrough>{0} 公布关键技术突破，分析师上调其长期增长预期。</VTEHub.News.CompanyTechBreakthrough>
+  <VTEHub.News.CompanyMergerRumor>市场传闻 {0} 正与竞争对手洽谈并购，溢价预期升温。</VTEHub.News.CompanyMergerRumor>
+  <VTEHub.News.CompanyShortSellerReport>一家做空机构发布针对 {0} 的报告，质疑其营收与库存质量。</VTEHub.News.CompanyShortSellerReport>
+  <VTEHub.News.CompanyInsiderSelling>{0} 多名高管集中减持，市场解读为内部人士信心不足。</VTEHub.News.CompanyInsiderSelling>
+  <VTEHub.News.CompanyInsiderBuying>{0} 高管与董事增持公司股份，向市场释放信心信号。</VTEHub.News.CompanyInsiderBuying>
+  <VTEHub.News.SectorBoom>资金加速流入 {0} 板块，分析师预计行业景气度将持续上行。</VTEHub.News.SectorBoom>
+  <VTEHub.News.SectorSlump>{0} 板块遭遇集中抛售，机构下调行业盈利预期。</VTEHub.News.SectorSlump>
+  <VTEHub.News.SectorSubsidy>新政策对 {0} 行业提供补贴与税收优惠，板块估值获得支撑。</VTEHub.News.SectorSubsidy>
+  <VTEHub.News.SectorRegulation>监管层拟收紧 {0} 行业规则，合规成本上升令板块承压。</VTEHub.News.SectorRegulation>
+  <VTEHub.News.SectorMergerWave>{0} 行业并购传闻升温，市场押注整合将改善竞争格局。</VTEHub.News.SectorMergerWave>
+  <VTEHub.News.SectorLaborUnrest>{0} 行业出现区域性用工紧张，薪资上涨挤压企业利润。</VTEHub.News.SectorLaborUnrest>
+  <VTEHub.News.MacroRateCut>央行意外降息，流动性宽松预期推动风险资产走强。</VTEHub.News.MacroRateCut>
+  <VTEHub.News.MacroRateHike>央行释放鹰派信号并上调利率，市场估值承压。</VTEHub.News.MacroRateHike>
+  <VTEHub.News.MacroRiskOn>风险偏好回升，资金从避险资产回流股票市场。</VTEHub.News.MacroRiskOn>
+  <VTEHub.News.MacroRiskOff>地缘紧张与避险情绪升温，股票市场遭遇普遍抛售。</VTEHub.News.MacroRiskOff>
+  <VTEHub.News.MacroTradeDeal>主要派系达成新的贸易协定，市场预期企业盈利改善。</VTEHub.News.MacroTradeDeal>
+  <VTEHub.News.MacroEmbargo>多派系启动联合贸易禁运，供应链与出口前景恶化。</VTEHub.News.MacroEmbargo>
+  <VTEHub.News.MacroCreditCrunch>信贷市场突然收紧，高负债企业的融资风险上升。</VTEHub.News.MacroCreditCrunch>
+  <VTEHub.News.MacroConsumerConfidence>消费者信心指数回升，市场对需求前景更加乐观。</VTEHub.News.MacroConsumerConfidence>
+  <VTEHub.News.GlobalSupplyChainDisruption>星际航运受阻，基础原料与工业品到货延迟，现货价格普遍上涨。</VTEHub.News.GlobalSupplyChainDisruption>
+  <VTEHub.News.GlobalHarvestSurplus>多个农业世界迎来丰收，食品与纤维原料供应过剩，价格回落。</VTEHub.News.GlobalHarvestSurplus>
+  <VTEHub.News.GlobalEnergyCrisis>燃料与能源供应吃紧，化工品及基础材料价格快速上行。</VTEHub.News.GlobalEnergyCrisis>
+  <VTEHub.News.GlobalArmsRace>边境冲突升级，各派系扩军备货，武器与防护装备需求激增。</VTEHub.News.GlobalArmsRace>
+  <VTEHub.News.GlobalMedicalBreakthrough>一项医疗技术突破降低了生产成本，药品与医疗物资价格回落。</VTEHub.News.GlobalMedicalBreakthrough>
+  <VTEHub.News.GlobalLuxuryBoom>贸易航线繁荣带动奢侈品与高端服装需求，相关商品价格上扬。</VTEHub.News.GlobalLuxuryBoom>
+</LanguageData>

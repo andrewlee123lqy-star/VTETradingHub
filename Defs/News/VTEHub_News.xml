@@ -1,0 +1,713 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyAnalystUpgrade</defName>
+    <textRulePack>VTEHub_CompanyAnalystUpgrade</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.04</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.6</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyAnalystUpgrade</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Analysts upgrade [COMPANY] to overweight, citing improving margins.</li>
+        <li>root-&gt;A major brokerage raises its rating and target price for [COMPANY].</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyAnalystDowngrade</defName>
+    <textRulePack>VTEHub_CompanyAnalystDowngrade</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.04~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.6</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyAnalystDowngrade</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Analysts downgrade [COMPANY], warning that growth momentum may have peaked.</li>
+        <li>root-&gt;A closely followed analyst cuts the rating on [COMPANY] and lowers its target.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyBuyback</defName>
+    <textRulePack>VTEHub_CompanyBuyback</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>0.015~0.05</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~4200</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyBuyback</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;[COMPANY] announces a share buyback and higher shareholder returns.</li>
+        <li>root-&gt;[COMPANY] launches a repurchase programme, lifting investor sentiment.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyCEOChange</defName>
+    <textRulePack>VTEHub_CompanyCEOChange</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.03~0.03</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~3600</priceImpactTicksDelay>
+    <commonality>1.1</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyCEOChange</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;[COMPANY] announces a leadership shake-up; the new chief executive will reshape strategy.</li>
+        <li>root-&gt;A sudden management change at [COMPANY] leaves investors weighing the outlook.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyLaborStrike</defName>
+    <textRulePack>VTEHub_CompanyLaborStrike</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.06~-0.02</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.4</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyLaborStrike</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Workers at several [COMPANY] plants walk out; near-term output and deliveries are hit.</li>
+        <li>root-&gt;A labour strike disrupts [COMPANY] operations and raises cost concerns.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyProductRecall</defName>
+    <textRulePack>VTEHub_CompanyProductRecall</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.07~-0.02</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyProductRecall</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;[COMPANY] recalls a batch of its main product over quality issues.</li>
+        <li>root-&gt;A product recall at [COMPANY] raises compensation and reputational costs.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyFactoryAccident</defName>
+    <textRulePack>VTEHub_CompanyFactoryAccident</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.05~-0.015</priceImpactRandomInRange>
+    <priceImpactTicksDelay>300~2400</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyFactoryAccident</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;An accident halts production at a [COMPANY] plant; quarterly output is expected to fall.</li>
+        <li>root-&gt;[COMPANY] suspends a factory for safety checks after an industrial accident.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyContractWin</defName>
+    <textRulePack>VTEHub_CompanyContractWin</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>0.02~0.06</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~3600</priceImpactTicksDelay>
+    <commonality>1.3</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyContractWin</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;[COMPANY] wins a multi-year supply contract, improving revenue visibility.</li>
+        <li>root-&gt;A large new order boosts [COMPANY] order backlog and earnings outlook.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyLawsuit</defName>
+    <textRulePack>VTEHub_CompanyLawsuit</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.06~-0.02</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~3600</priceImpactTicksDelay>
+    <commonality>1.1</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyLawsuit</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;[COMPANY] faces a class-action lawsuit over product and disclosure practices.</li>
+        <li>root-&gt;Legal claims against [COMPANY] raise potential damages and compliance costs.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyRegulatoryProbe</defName>
+    <textRulePack>VTEHub_CompanyRegulatoryProbe</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.05~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyRegulatoryProbe</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Regulators open an investigation into [COMPANY]; investors fear new business restrictions.</li>
+        <li>root-&gt;A regulatory probe puts [COMPANY] under scrutiny and weighs on its shares.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyTechBreakthrough</defName>
+    <textRulePack>VTEHub_CompanyTechBreakthrough</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>0.02~0.06</priceImpactRandomInRange>
+    <priceImpactTicksDelay>1200~4800</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyTechBreakthrough</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;[COMPANY] unveils a key technology breakthrough; analysts lift long-term growth forecasts.</li>
+        <li>root-&gt;A patent win at [COMPANY] strengthens its competitive moat.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyMergerRumor</defName>
+    <textRulePack>VTEHub_CompanyMergerRumor</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>0.02~0.08</priceImpactRandomInRange>
+    <priceImpactTicksDelay>1200~6000</priceImpactTicksDelay>
+    <commonality>0.9</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyMergerRumor</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Market chatter says [COMPANY] is in merger talks with a rival, fuelling takeover premium hopes.</li>
+        <li>root-&gt;A rumoured takeover of [COMPANY] lifts its shares despite no confirmation.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyShortSellerReport</defName>
+    <textRulePack>VTEHub_CompanyShortSellerReport</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.09~-0.03</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>0.7</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyShortSellerReport</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;A short seller publishes a report questioning [COMPANY] revenue and inventory quality.</li>
+        <li>root-&gt;[COMPANY] is targeted by a short-seller report, sparking a sell-off.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyInsiderSelling</defName>
+    <textRulePack>VTEHub_CompanyInsiderSelling</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>-0.04~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~2400</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyInsiderSelling</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Several [COMPANY] executives sell shares in quick succession, unsettling the market.</li>
+        <li>root-&gt;Insider selling at [COMPANY] is read as a lack of confidence in the near-term outlook.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_CompanyInsiderBuying</defName>
+    <textRulePack>VTEHub_CompanyInsiderBuying</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_LocalizedCompanyAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.035</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~2400</priceImpactTicksDelay>
+    <commonality>1.1</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_CompanyInsiderBuying</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;[COMPANY] executives and directors buy shares, signalling confidence.</li>
+        <li>root-&gt;Insider purchases at [COMPANY] draw attention from value investors.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_SectorBoom</defName>
+    <textRulePack>VTEHub_SectorBoom</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_SectorStockAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.04</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3600</priceImpactTicksDelay>
+    <commonality>1.4</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_SectorBoom</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Capital rotates into [SECTOR] stocks; analysts see the sector upturn continuing.</li>
+        <li>root-&gt;Funds pile into the [SECTOR] sector on improving demand expectations.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_SectorSlump</defName>
+    <textRulePack>VTEHub_SectorSlump</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_SectorStockAction</newsWorker>
+    <priceImpactRandomInRange>-0.04~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3600</priceImpactTicksDelay>
+    <commonality>1.4</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_SectorSlump</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;A wave of selling hits [SECTOR] stocks; institutions cut sector earnings forecasts.</li>
+        <li>root-&gt;The [SECTOR] sector falls out of favour as margin worries spread.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_SectorSubsidy</defName>
+    <textRulePack>VTEHub_SectorSubsidy</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_SectorStockAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.035</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~4200</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_SectorSubsidy</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;New subsidies and tax relief support the [SECTOR] sector.</li>
+        <li>root-&gt;Policy support for [SECTOR] producers lifts the sector valuation.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_SectorRegulation</defName>
+    <textRulePack>VTEHub_SectorRegulation</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_SectorStockAction</newsWorker>
+    <priceImpactRandomInRange>-0.03~-0.008</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3600</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_SectorRegulation</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Regulators propose tighter rules for the [SECTOR] sector, raising compliance costs.</li>
+        <li>root-&gt;A compliance crackdown weighs on [SECTOR] companies.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_SectorMergerWave</defName>
+    <textRulePack>VTEHub_SectorMergerWave</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_SectorStockAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.04</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~4800</priceImpactTicksDelay>
+    <commonality>0.9</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_SectorMergerWave</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Merger speculation sweeps the [SECTOR] sector as investors bet on consolidation.</li>
+        <li>root-&gt;Consolidation chatter in [SECTOR] pushes sector shares higher.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_SectorLaborUnrest</defName>
+    <textRulePack>VTEHub_SectorLaborUnrest</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_SectorStockAction</newsWorker>
+    <priceImpactRandomInRange>-0.03~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_SectorLaborUnrest</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Regional labour shortages hit the [SECTOR] sector; wage pressures squeeze margins.</li>
+        <li>root-&gt;Staffing trouble across [SECTOR] companies raises cost concerns.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroRateCut</defName>
+    <textRulePack>VTEHub_MacroRateCut</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.03</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~4200</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroRateCut</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;The central bank surprises with a rate cut; easier liquidity lifts risk assets.</li>
+        <li>root-&gt;Policymakers lower rates, supporting equity valuations across the market.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroRateHike</defName>
+    <textRulePack>VTEHub_MacroRateHike</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>-0.03~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~4200</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroRateHike</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;The central bank turns hawkish and raises rates, pressuring valuations.</li>
+        <li>root-&gt;A rate hike cools risk appetite and weighs on stock prices.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroRiskOn</defName>
+    <textRulePack>VTEHub_MacroRiskOn</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.035</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.1</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroRiskOn</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Risk appetite returns; capital flows back into equities from safe-haven assets.</li>
+        <li>root-&gt;Investors add risk exposure as market sentiment improves.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroRiskOff</defName>
+    <textRulePack>VTEHub_MacroRiskOff</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>-0.035~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.1</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroRiskOff</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Geopolitical tensions trigger broad risk-off selling across the market.</li>
+        <li>root-&gt;A flight to safety hits stocks as volatility spikes.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroTradeDeal</defName>
+    <textRulePack>VTEHub_MacroTradeDeal</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>0.01~0.03</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~4200</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroTradeDeal</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Major factions sign a new trade agreement, improving corporate earnings prospects.</li>
+        <li>root-&gt;A trade breakthrough eases supply worries and lifts the market.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroEmbargo</defName>
+    <textRulePack>VTEHub_MacroEmbargo</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>-0.04~-0.015</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~4200</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroEmbargo</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;A joint trade embargo darkens export and supply-chain prospects.</li>
+        <li>root-&gt;New trade restrictions spark broad selling in cyclical shares.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroCreditCrunch</defName>
+    <textRulePack>VTEHub_MacroCreditCrunch</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>-0.05~-0.015</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3600</priceImpactTicksDelay>
+    <commonality>0.8</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroCreditCrunch</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Credit markets tighten abruptly, raising refinancing risk for leveraged companies.</li>
+        <li>root-&gt;A sudden liquidity squeeze pressures high-debt firms and equity valuations.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_MacroConsumerConfidence</defName>
+    <textRulePack>VTEHub_MacroConsumerConfidence</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_MacroMarketAction</newsWorker>
+    <priceImpactRandomInRange>0.005~0.02</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_MacroConsumerConfidence</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Consumer confidence rebounds, brightening the demand outlook.</li>
+        <li>root-&gt;Household sentiment improves, supporting sales expectations.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_GlobalSupplyChainDisruption</defName>
+    <textRulePack>VTEHub_GlobalSupplyChainDisruption</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_GlobalTradeAction</newsWorker>
+    <thingCategories>
+      <li>ResourcesRaw</li>
+      <li>StoneBlocks</li>
+      <li>Textiles</li>
+      <li>Medicine</li>
+      <li>Weapons</li>
+      <li>Apparel</li>
+      <li>Techprints</li>
+    </thingCategories>
+    <priceImpactRandomInRange>0.01~0.04</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_GlobalSupplyChainDisruption</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Interstellar shipping disruptions delay raw materials and industrial goods; spot prices rise.</li>
+        <li>root-&gt;Port congestion and freight delays push up input costs across the market.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_GlobalHarvestSurplus</defName>
+    <textRulePack>VTEHub_GlobalHarvestSurplus</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_GlobalTradeAction</newsWorker>
+    <thingCategories>
+      <li>Foods</li>
+      <li>FoodRaw</li>
+      <li>MeatRaw</li>
+      <li>Wools</li>
+      <li>Leathers</li>
+      <li>Textiles</li>
+    </thingCategories>
+    <priceImpactRandomInRange>-0.04~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.2</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_GlobalHarvestSurplus</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;A bumper harvest across several agricultural worlds pushes food and fibre prices lower.</li>
+        <li>root-&gt;Oversupply of food and textiles weighs on agricultural prices.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_GlobalEnergyCrisis</defName>
+    <textRulePack>VTEHub_GlobalEnergyCrisis</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_GlobalTradeAction</newsWorker>
+    <thingCategories>
+      <li>ResourcesRaw</li>
+      <li>StoneBlocks</li>
+    </thingCategories>
+    <thingDefs>
+      <li>Chemfuel</li>
+    </thingDefs>
+    <priceImpactRandomInRange>0.02~0.05</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.1</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_GlobalEnergyCrisis</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Fuel and energy shortages send chemical and basic material prices sharply higher.</li>
+        <li>root-&gt;An energy crunch raises operating costs for industrial producers.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_GlobalArmsRace</defName>
+    <textRulePack>VTEHub_GlobalArmsRace</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_GlobalTradeAction</newsWorker>
+    <thingCategories>
+      <li>Weapons</li>
+      <li>WeaponsRanged</li>
+      <li>WeaponsMelee</li>
+      <li>MortarShells</li>
+      <li>ApparelArmor</li>
+    </thingCategories>
+    <priceImpactRandomInRange>0.01~0.04</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.1</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_GlobalArmsRace</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;Border conflicts escalate; factions stockpile weapons and protective gear.</li>
+        <li>root-&gt;An arms build-up lifts demand for weapons, shells and armour.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_GlobalMedicalBreakthrough</defName>
+    <textRulePack>VTEHub_GlobalMedicalBreakthrough</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_GlobalTradeAction</newsWorker>
+    <thingCategories>
+      <li>Medicine</li>
+      <li>BodyParts</li>
+      <li>Techprints</li>
+      <li>Drugs</li>
+    </thingCategories>
+    <priceImpactRandomInRange>-0.03~-0.01</priceImpactRandomInRange>
+    <priceImpactTicksDelay>900~3600</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_GlobalMedicalBreakthrough</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;A medical technology breakthrough lowers production costs for medicine and medical supplies.</li>
+        <li>root-&gt;New production methods ease medical supply shortages and lower prices.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <VanillaTradingExpanded.NewsDef>
+    <defName>VTEHub_GlobalLuxuryBoom</defName>
+    <textRulePack>VTEHub_GlobalLuxuryBoom</textRulePack>
+    <newsWorker>VTEHub.NewsWorker_GlobalTradeAction</newsWorker>
+    <thingCategories>
+      <li>Apparel</li>
+      <li>ApparelArmor</li>
+      <li>Textiles</li>
+      <li>Leathers</li>
+      <li>Wools</li>
+    </thingCategories>
+    <priceImpactRandomInRange>0.01~0.03</priceImpactRandomInRange>
+    <priceImpactTicksDelay>600~3000</priceImpactTicksDelay>
+    <commonality>1.0</commonality>
+  </VanillaTradingExpanded.NewsDef>
+
+  <RulePackDef>
+    <defName>VTEHub_GlobalLuxuryBoom</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>root-&gt;A trade-route boom lifts demand for luxury apparel and premium fabrics.</li>
+        <li>root-&gt;Wealthy buyers snap up high-end clothing, pushing luxury prices higher.</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>
