@@ -1,52 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-
   <VTEHub.OpenHub>打开贸易中心</VTEHub.OpenHub>
-  <VTEHub.OpenHubDesc>打开合并的行情、新闻、股票、K线、合约和银行界面。</VTEHub.OpenHubDesc>
+  <VTEHub.OpenHubDesc>打开合并的行情、新闻、合约、银行和商城界面（无股票投资版）。</VTEHub.OpenHubDesc>
   <VTEHub.NoNegotiator>没有可用的谈判者：需要一名能说话、能到达终端的殖民者。</VTEHub.NoNegotiator>
   <VTEHub.TerminalUnusable>终端当前不可用（断电、日蚀或无法使用）。</VTEHub.TerminalUnusable>
   <VTEHub.TabPrices>行情</VTEHub.TabPrices>
   <VTEHub.TabNews>新闻</VTEHub.TabNews>
   <VTEHub.TabContracts>合约</VTEHub.TabContracts>
   <VTEHub.TabBank>银行</VTEHub.TabBank>
-  <VTEHub.TabModel>模型</VTEHub.TabModel>
-  <VTEHub.ModelDisabled>股票模型已关闭，可在 Mod 设置中开启。</VTEHub.ModelDisabled>
-  <VTEHub.ModelNoData>股票模型组件尚未初始化。</VTEHub.ModelNoData>
-  <VTEHub.ModelCompany>公司</VTEHub.ModelCompany>
-  <VTEHub.ModelPrice>现价</VTEHub.ModelPrice>
-  <VTEHub.ModelAnchor>估值区间</VTEHub.ModelAnchor>
-  <VTEHub.ModelDeviation>判断</VTEHub.ModelDeviation>
-  <VTEHub.ModelVolatility>日波动</VTEHub.ModelVolatility>
-  <VTEHub.ModelInventory>库存</VTEHub.ModelInventory>
-  <VTEHub.ModelStatus>状态</VTEHub.ModelStatus>
-  <VTEHub.ModelLimitUp>涨停</VTEHub.ModelLimitUp>
-  <VTEHub.ModelLimitDown>跌停</VTEHub.ModelLimitDown>
-  <VTEHub.ModelNormal>正常</VTEHub.ModelNormal>
-  <VTEHub.ModelQuarterRevenue>本季营收</VTEHub.ModelQuarterRevenue>
-  <VTEHub.ModelQuarterProfit>本季利润</VTEHub.ModelQuarterProfit>
-  <VTEHub.LastReportTip>上季（第 {0} 季度）：营收 {1}，利润 {2}，超预期 {3}%</VTEHub.LastReportTip>
-  <VTEHub.FinancialReportTitle>上市公司季度财报</VTEHub.FinancialReportTitle>
-  <VTEHub.FinancialReportRevisionTitle>季度财报修订</VTEHub.FinancialReportRevisionTitle>
-  <VTEHub.NoQuarterProduct>无合规挂牌商品</VTEHub.NoQuarterProduct>
-  <VTEHub.FinancialReportLine>{0} · 第 {1} 季度 · {2}\n销量 {3}，营收 {4} 银，成本 {5} 银，利润 {6} 银</VTEHub.FinancialReportLine>
-  <VTEHub.FinancialReportStock>未售报废 {0} 件，报废成本 {1} 银，待交割 {2} 件</VTEHub.FinancialReportStock>
-  <VTEHub.FinancialReportRevision>第 {0} 次修订</VTEHub.FinancialReportRevision>
-  <VTEHub.Settings.EnableModel>启用股票价格模型</VTEHub.Settings.EnableModel>
-  <VTEHub.Settings.InvestorCsv>导出规则投资者 CSV</VTEHub.Settings.InvestorCsv>
-  <VTEHub.Settings.Volatility>波动倍率</VTEHub.Settings.Volatility>
-  <VTEHub.Settings.Reversion>均值回复强度</VTEHub.Settings.Reversion>
-  <VTEHub.Settings.PriceLimit>单日涨跌幅上限</VTEHub.Settings.PriceLimit>
-  <VTEHub.Settings.OperatingPressure>经营压力（越高越容易亏损）</VTEHub.Settings.OperatingPressure>
+  <VTEHub.Settings.OperatingPressure>经营压力（影响供应商需求波动）</VTEHub.Settings.OperatingPressure>
   <VTEHub.Settings.Reset>恢复默认</VTEHub.Settings.Reset>
   <VTEHub.NoBanks>当前没有可用的派系银行。</VTEHub.NoBanks>
-  <VTEHub.NoCompanies>股票市场暂无公司。</VTEHub.NoCompanies>
-  <VTEHub.NoData>该公司的价格历史不足，无法绘制 K 线。</VTEHub.NoData>
-  <VTEHub.CandleTitle>{0} K线（{1} 日聚合）</VTEHub.CandleTitle>
-  <VTEHub.Span5>5日</VTEHub.Span5>
-  <VTEHub.Span10>10日</VTEHub.Span10>
-  <VTEHub.Span20>20日</VTEHub.Span20>
+  <VTEHub.NoCompanies>商城暂无供应商公司。</VTEHub.NoCompanies>
   <VTEHub.BankSelector>选择银行：</VTEHub.BankSelector>
-
   <VTEHub.BankInterestLine>存款年利率 {0}%｜昨日利息 {1} 银</VTEHub.BankInterestLine>
   <VTEHub.BankInterestDisabled>存款利息已关闭</VTEHub.BankInterestDisabled>
   <VTEHub.BankInterestNoData>利息组件尚未初始化</VTEHub.BankInterestNoData>
@@ -77,37 +43,6 @@
   <VTEHub.Market.Ordered>已下单：{0} x{1}，支付 {2}，预计 {3}~{4} 天到货。</VTEHub.Market.Ordered>
   <VTEHub.Market.Delivered>订单已送达：{0} x{1}</VTEHub.Market.Delivered>
   <VTEHub.Settings.EnableMarketplace>启用在线商城</VTEHub.Settings.EnableMarketplace>
-  <VTEHub.TabStocksKline>股票/K线</VTEHub.TabStocksKline>
-  <VTEHub.Stock.Company>{0}｜现价 {1}</VTEHub.Stock.Company>
-  <VTEHub.Stock.Bank>银行：</VTEHub.Stock.Bank>
-  <VTEHub.Stock.Balance>余额：{0}</VTEHub.Stock.Balance>
-  <VTEHub.Stock.NoBank>当前没有可用的银行。</VTEHub.Stock.NoBank>
-  <VTEHub.Stock.Holdings>持有 {0} 股｜均价 {1}｜浮动盈亏 {2}</VTEHub.Stock.Holdings>
-  <VTEHub.Stock.Quantity>数量</VTEHub.Stock.Quantity>
-  <VTEHub.Stock.Buy>买入</VTEHub.Stock.Buy>
-  <VTEHub.Stock.Sell>卖出</VTEHub.Stock.Sell>
-  <VTEHub.Stock.Cost>成本 {0}</VTEHub.Stock.Cost>
-  <VTEHub.Stock.Proceeds>收入 {0}</VTEHub.Stock.Proceeds>
-  <VTEHub.Stock.FollowNews>关注该公司新闻</VTEHub.Stock.FollowNews>
-  <VTEHub.Stock.Bought>买入 {0} 股，花费 {1}</VTEHub.Stock.Bought>
-  <VTEHub.Stock.Sold>卖出 {0} 股，收入 {1}</VTEHub.Stock.Sold>
-  <VTEHub.ModelUnderpriced>低估</VTEHub.ModelUnderpriced>
-  <VTEHub.ModelFair>合理</VTEHub.ModelFair>
-  <VTEHub.ModelOverpriced>高估</VTEHub.ModelOverpriced>
-  <VTEHub.ModelValuationTip>估值由经营模型估算，误差约 ±10%~25%；落在区间内视为合理，不构成买卖保证。</VTEHub.ModelValuationTip>
-  <VTEHub.Stock.ViewTrade>交易</VTEHub.Stock.ViewTrade>
-  <VTEHub.Stock.ViewHoldings>我的持仓</VTEHub.Stock.ViewHoldings>
-  <VTEHub.Stock.PortfolioSummary>总市值 {0}｜总成本 {1}｜浮动盈亏 {2}｜总收益率 {3}｜银行余额 {4}</VTEHub.Stock.PortfolioSummary>
-  <VTEHub.Stock.PortfolioCompany>公司</VTEHub.Stock.PortfolioCompany>
-  <VTEHub.Stock.Held>持股</VTEHub.Stock.Held>
-  <VTEHub.Stock.AvgCost>均价</VTEHub.Stock.AvgCost>
-  <VTEHub.Stock.Price>现价</VTEHub.Stock.Price>
-  <VTEHub.Stock.Value>市值</VTEHub.Stock.Value>
-  <VTEHub.Stock.Allocation>占比</VTEHub.Stock.Allocation>
-  <VTEHub.Stock.Profit>浮动盈亏</VTEHub.Stock.Profit>
-  <VTEHub.Stock.ProfitPct>收益率</VTEHub.Stock.ProfitPct>
-  <VTEHub.Stock.Trade>交易</VTEHub.Stock.Trade>
-  <VTEHub.Stock.NoHoldings>暂无持仓。</VTEHub.Stock.NoHoldings>
   <VTEHub.Market.Logistics>物流指数 {0}｜当前运费约 {1}%｜预计 {2}~{3} 天</VTEHub.Market.Logistics>
   <VTEHub.Market.DaysRange>预计 {0}~{1} 天</VTEHub.Market.DaysRange>
   <VTEHub.Market.Lost>订单丢失：{0} x{1}，已赔付 {2} 银</VTEHub.Market.Lost>
@@ -116,52 +51,8 @@
   <VTEHub.Settings.MarketLossChance>基础丢件率</VTEHub.Settings.MarketLossChance>
   <VTEHub.Settings.EnableDailyNews>启用每日 5–10 条新闻</VTEHub.Settings.EnableDailyNews>
   <VTEHub.Settings.DailyNewsImpactScale>每日新闻价格影响倍率</VTEHub.Settings.DailyNewsImpactScale>
-  <VTEHub.Span1>日 K</VTEHub.Span1>
-  <VTEHub.Book.Open>开市</VTEHub.Book.Open>
-  <VTEHub.Book.Closed>已闭市</VTEHub.Book.Closed>
-  <VTEHub.Book.Clock>{0}｜主基地 {1}</VTEHub.Book.Clock>
-  <VTEHub.Book.Depth>五档盘口 · 银/股、股数</VTEHub.Book.Depth>
-  <VTEHub.Book.NoQuotes>08:00–19:00 提供盘口报价。</VTEHub.Book.NoQuotes>
-  <VTEHub.Book.Ask>卖 {0}</VTEHub.Book.Ask>
-  <VTEHub.Book.Bid>买 {0}</VTEHub.Book.Bid>
-  <VTEHub.Book.UseStockPage>股票订单请通过新的盘口交易页成交。</VTEHub.Book.UseStockPage>
-  <VTEHub.Book.OrderChanged>订单未成交，请重新核对报价和余额。</VTEHub.Book.OrderChanged>
-  <VTEHub.Book.Thin>五档可成交数量不足</VTEHub.Book.Thin>
-  <VTEHub.Book.NoCash>银行余额不足</VTEHub.Book.NoCash>
-  <VTEHub.Book.NoShares>持股不足</VTEHub.Book.NoShares>
-  <VTEHub.Book.Estimate>均价 {0}｜{1}</VTEHub.Book.Estimate>
-  <VTEHub.Book.NoDaily>从下一次完整开盘开始记录日 K。</VTEHub.Book.NoDaily>
-  <VTEHub.Book.Ohlc>开 {0}  高 {1}  低 {2}  收 {3}</VTEHub.Book.Ohlc>
   <VTEHub.Industry.Listing>试点 · {0}</VTEHub.Industry.Listing>
   <VTEHub.Industry.Stockout>缺货</VTEHub.Industry.Stockout>
   <VTEHub.Industry.Limited>数量超库存</VTEHub.Industry.Limited>
-  <VTEHub.Settings.EnableNeuralInvestors>启用 30 个神经网络 AI 投资者（5 大流派）</VTEHub.Settings.EnableNeuralInvestors>
-  <VTEHub.Settings.NeuralInvestorsHint>每个模型独立账户 20,000 银；与 3 个规则基准同场交易，按风格分组展示。</VTEHub.Settings.NeuralInvestorsHint>
-  <VTEHub.TabInvestors>AI 投资者</VTEHub.TabInvestors>
-  <VTEHub.Investors.NoData>暂无 AI 投资者账户。</VTEHub.Investors.NoData>
-  <VTEHub.Investors.Title>AI 投资者 · {0} 个模型 / {1} 大流派 / {2} 个规则基准</VTEHub.Investors.Title>
-  <VTEHub.Investors.Summary>最近结算日：{0} · 神经网络开关：{1}</VTEHub.Investors.Summary>
-  <VTEHub.Investors.Disabled>神经网络投资者已在设置中关闭；现有模型账户暂停交易。</VTEHub.Investors.Disabled>
-  <VTEHub.Investors.NoModels>未找到 Models/manifest.json 或模型清单为空；仅规则基准运行。</VTEHub.Investors.NoModels>
-  <VTEHub.Investors.Hint>按流派分组查看平均表现；滚动查看 30 个模型明细。★ 为验证集选出的推荐模型。</VTEHub.Investors.Hint>
-  <VTEHub.Investors.ColName>模型 / 投资者</VTEHub.Investors.ColName>
-  <VTEHub.Investors.ColEquity>权益</VTEHub.Investors.ColEquity>
-  <VTEHub.Investors.ColReturn>收益</VTEHub.Investors.ColReturn>
-  <VTEHub.Investors.ColDrawdown>最大回撤</VTEHub.Investors.ColDrawdown>
-  <VTEHub.Investors.ColTrades>成交</VTEHub.Investors.ColTrades>
-  <VTEHub.Investors.ColCash>现金占比</VTEHub.Investors.ColCash>
-  <VTEHub.Investors.ColStatus>状态</VTEHub.Investors.ColStatus>
-  <VTEHub.Investors.GroupSummary>{0}（{1} 个）  平均收益 {2} · 平均回撤 {3} · 合计成交 {4}</VTEHub.Investors.GroupSummary>
-  <VTEHub.Investors.RuleGroup>规则基准（对照，{0} 个）</VTEHub.Investors.RuleGroup>
-  <VTEHub.Investors.Fallback>规则降级</VTEHub.Investors.Fallback>
-  <VTEHub.Investors.Ready>模型正常</VTEHub.Investors.Ready>
-  <VTEHub.Investors.RuleStatus>规则策略</VTEHub.Investors.RuleStatus>
-  <VTEHub.Stock.ModelCardTitle>估值与盈利</VTEHub.Stock.ModelCardTitle>
-  <VTEHub.Stock.ModelCardBadge>经营模型</VTEHub.Stock.ModelCardBadge>
-  <VTEHub.Stock.ModelAnchorShort>锚</VTEHub.Stock.ModelAnchorShort>
-  <VTEHub.Stock.ModelPriceAnchor>现价/锚</VTEHub.Stock.ModelPriceAnchor>
-  <VTEHub.Stock.ModelAnchorDeviation>偏离锚</VTEHub.Stock.ModelAnchorDeviation>
-  <VTEHub.Stock.ModelLastReport>上季报告</VTEHub.Stock.ModelLastReport>
-  <VTEHub.Stock.ModelLastReportValue>第 {0} 季 · 超预期 {1}</VTEHub.Stock.ModelLastReportValue>
-  <VTEHub.Stock.ModelNote>估值区间由经营模型估算，不构成买卖保证。</VTEHub.Stock.ModelNote>
+  <VTEHub.StockRemoved>本版本已移除股票投资功能。</VTEHub.StockRemoved>
 </LanguageData>

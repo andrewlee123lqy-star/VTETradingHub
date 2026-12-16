@@ -9,7 +9,7 @@ using Verse;
 namespace VTEHub
 {
     // Replaces VTE's low-frequency random news MTB with a deterministic daily
-    // batch of 5..10 events. The native per-tick MTB roll is suppressed only
+    // batch of 5..10 commodity/trade events. The native per-tick MTB roll is suppressed only
     // for the duration of TradingManager.GameComponentTick by temporarily
     // setting newsSpawnRate to +Infinity (Rand.MTBEventOccurs returns false),
     // then restoring the user's VTE setting before this mod generates the day's
@@ -136,6 +136,7 @@ namespace VTEHub
                 List<NewsDef> candidates = DefDatabase<NewsDef>.AllDefs
                     .Where(def => def != null && def.commonality > 0f
                                   && !used.Contains(def.defName) && !blocked.Contains(def.defName)
+                                  && IsCommodityNews(def)
                                   && CanOccurSafely(def))
                     .ToList();
                 if (candidates.Count == 0) break;
@@ -183,6 +184,13 @@ namespace VTEHub
             {
                 return false;
             }
+        }
+
+        // 无股票投资版不再生成公司/板块/宏观股价新闻，只保留会作用于 VTE
+        // 商品价格和商城供货成本的 faction/settlement/global commodity 事件。
+        private static bool IsCommodityNews(NewsDef def)
+        {
+            return def != null && def.Worker is NewsWorker_TradeItemsImpact;
         }
     }
 }

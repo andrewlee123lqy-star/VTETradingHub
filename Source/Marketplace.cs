@@ -131,7 +131,7 @@ namespace VTEHub
                 if (order == null || day < order.deliverDay) continue;
                 if (order.IsPilot)
                 {
-                    TryFinishPilotShipment(order, day / 15);
+                    TryFinishPilotShipment(order);
                     continue;
                 }
                 if (order.thing == null) continue;
@@ -237,11 +237,10 @@ namespace VTEHub
             return true;
         }
 
-        private void TryFinishPilotShipment(MarketOrder order, int quarter)
+        private void TryFinishPilotShipment(MarketOrder order)
         {
             WorldResourceLedger ledger = WorldResourceLedger.Instance;
-            // 日界可能先轮到商城组件。旧货等原季度财报归档后再交割或赔付。
-            if (ledger == null || !ledger.HasSyncedCompanies || !ledger.CanFinishShipment(order, quarter)) return;
+            if (ledger == null || !ledger.HasSyncedCompanies || !ledger.CanFinishShipment(order)) return;
             if (order.willBeLost)
             {
                 if (!Refund(order.goodsSubtotal, order.bankFactionId)) return;
@@ -251,11 +250,8 @@ namespace VTEHub
                 Map target = Find.Maps.FirstOrDefault(m => m.uniqueID == order.mapId) ?? Find.AnyPlayerHomeMap;
                 if (!TrySendPilotCargo(order, target)) return;
             }
-            CompanyQuarterReport revision = ledger.FinishShipment(order);
+            ledger.FinishShipment(order);
             orders.Remove(order);
-            if (revision != null && Find.LetterStack != null)
-                Find.LetterStack.ReceiveLetter("VTEHub.FinancialReportRevisionTitle".Translate(),
-                    revision.Line(order.companyName), LetterDefOf.NeutralEvent);
             if (order.willBeLost)
                 Messages.Message("VTEHub.Market.Lost".Translate(order.PilotProduct.LabelCap, order.PilotQuantity,
                     order.goodsSubtotal.ToStringMoney()), MessageTypeDefOf.NegativeEvent);
@@ -341,7 +337,7 @@ namespace VTEHub
                 || supplier.Product != listing.PilotProduct || qty > supplier.Available) return false;
             float unitPrice = WorldResourceLedger.PriceFor(supplier.Product);
             double goods = Math.Ceiling(unitPrice * (double)qty);
-            if (!TradeExecutor.PositiveFinite(goods) || goods > int.MaxValue / 2) return false;
+            if (!WorldResourceLedger.PositiveFinite(goods) || goods > int.MaxValue / 2) return false;
             int subtotal = (int)goods;
             int shipping = ShippingCost(company, subtotal);
             int total = subtotal + shipping;

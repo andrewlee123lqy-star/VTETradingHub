@@ -1,52 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-
   <VTEHub.OpenHub>Open Trading Hub</VTEHub.OpenHub>
-  <VTEHub.OpenHubDesc>Open the combined prices, news, stocks, candlestick, contracts and bank interface.</VTEHub.OpenHubDesc>
+  <VTEHub.OpenHubDesc>Open the merged prices, news, contracts, bank and marketplace hub (no stock investing).</VTEHub.OpenHubDesc>
   <VTEHub.NoNegotiator>No available negotiator: you need a colonist who can speak and reach the terminal.</VTEHub.NoNegotiator>
   <VTEHub.TerminalUnusable>The terminal is currently unusable (no power, solar flare, or unreachable).</VTEHub.TerminalUnusable>
   <VTEHub.TabPrices>Prices</VTEHub.TabPrices>
   <VTEHub.TabNews>News</VTEHub.TabNews>
   <VTEHub.TabContracts>Contracts</VTEHub.TabContracts>
   <VTEHub.TabBank>Bank</VTEHub.TabBank>
-  <VTEHub.TabModel>Model</VTEHub.TabModel>
-  <VTEHub.ModelDisabled>The stock model is disabled. Enable it in mod settings.</VTEHub.ModelDisabled>
-  <VTEHub.ModelNoData>The stock model component is not initialized yet.</VTEHub.ModelNoData>
-  <VTEHub.ModelCompany>Company</VTEHub.ModelCompany>
-  <VTEHub.ModelPrice>Price</VTEHub.ModelPrice>
-  <VTEHub.ModelAnchor>Valuation range</VTEHub.ModelAnchor>
-  <VTEHub.ModelDeviation>Verdict</VTEHub.ModelDeviation>
-  <VTEHub.ModelVolatility>Daily vol</VTEHub.ModelVolatility>
-  <VTEHub.ModelInventory>Inventory</VTEHub.ModelInventory>
-  <VTEHub.ModelStatus>Status</VTEHub.ModelStatus>
-  <VTEHub.ModelLimitUp>Limit up</VTEHub.ModelLimitUp>
-  <VTEHub.ModelLimitDown>Limit down</VTEHub.ModelLimitDown>
-  <VTEHub.ModelNormal>Normal</VTEHub.ModelNormal>
-  <VTEHub.ModelQuarterRevenue>QTD revenue</VTEHub.ModelQuarterRevenue>
-  <VTEHub.ModelQuarterProfit>QTD profit</VTEHub.ModelQuarterProfit>
-  <VTEHub.LastReportTip>Last quarter {0}: revenue {1}, profit {2}, surprise {3}%</VTEHub.LastReportTip>
-  <VTEHub.FinancialReportTitle>Listed companies: quarterly reports</VTEHub.FinancialReportTitle>
-  <VTEHub.FinancialReportRevisionTitle>Quarterly report revision</VTEHub.FinancialReportRevisionTitle>
-  <VTEHub.NoQuarterProduct>No eligible product</VTEHub.NoQuarterProduct>
-  <VTEHub.FinancialReportLine>{0} · Quarter {1} · {2}\nUnits sold {3}, revenue {4} silver, expenses {5} silver, profit {6} silver</VTEHub.FinancialReportLine>
-  <VTEHub.FinancialReportStock>{0} unsold units written off at {1} silver, {2} units in transit</VTEHub.FinancialReportStock>
-  <VTEHub.FinancialReportRevision>Revision {0}</VTEHub.FinancialReportRevision>
-  <VTEHub.Settings.EnableModel>Enable stock price model</VTEHub.Settings.EnableModel>
-  <VTEHub.Settings.InvestorCsv>Export rule-based investor CSV</VTEHub.Settings.InvestorCsv>
-  <VTEHub.Settings.Volatility>Volatility scale</VTEHub.Settings.Volatility>
-  <VTEHub.Settings.Reversion>Mean reversion strength</VTEHub.Settings.Reversion>
-  <VTEHub.Settings.PriceLimit>Daily price limit</VTEHub.Settings.PriceLimit>
-  <VTEHub.Settings.OperatingPressure>Operating pressure (higher = more losses)</VTEHub.Settings.OperatingPressure>
+  <VTEHub.Settings.OperatingPressure>Operating pressure (supplier demand volatility)</VTEHub.Settings.OperatingPressure>
   <VTEHub.Settings.Reset>Reset to defaults</VTEHub.Settings.Reset>
   <VTEHub.NoBanks>No faction banks are available.</VTEHub.NoBanks>
-  <VTEHub.NoCompanies>No companies on the stock market yet.</VTEHub.NoCompanies>
-  <VTEHub.NoData>Not enough price history to draw candles for this company.</VTEHub.NoData>
-  <VTEHub.CandleTitle>{0} Candles ({1}-day aggregation)</VTEHub.CandleTitle>
-  <VTEHub.Span5>5d</VTEHub.Span5>
-  <VTEHub.Span10>10d</VTEHub.Span10>
-  <VTEHub.Span20>20d</VTEHub.Span20>
+  <VTEHub.NoCompanies>No supplier companies are available.</VTEHub.NoCompanies>
   <VTEHub.BankSelector>Select bank:</VTEHub.BankSelector>
-
   <VTEHub.BankInterestLine>Deposit rate {0}%/yr | yesterday's interest {1} silver</VTEHub.BankInterestLine>
   <VTEHub.BankInterestDisabled>Deposit interest is disabled</VTEHub.BankInterestDisabled>
   <VTEHub.BankInterestNoData>Interest component is not initialized</VTEHub.BankInterestNoData>
@@ -77,37 +43,6 @@
   <VTEHub.Market.Ordered>Ordered {0} x{1}, paid {2}, arriving in {3}-{4} days.</VTEHub.Market.Ordered>
   <VTEHub.Market.Delivered>Order delivered: {0} x{1}</VTEHub.Market.Delivered>
   <VTEHub.Settings.EnableMarketplace>Enable online marketplace</VTEHub.Settings.EnableMarketplace>
-  <VTEHub.TabStocksKline>Stocks/K-line</VTEHub.TabStocksKline>
-  <VTEHub.Stock.Company>{0} | price {1}</VTEHub.Stock.Company>
-  <VTEHub.Stock.Bank>Bank: </VTEHub.Stock.Bank>
-  <VTEHub.Stock.Balance>Balance: {0}</VTEHub.Stock.Balance>
-  <VTEHub.Stock.NoBank>No bank is available.</VTEHub.Stock.NoBank>
-  <VTEHub.Stock.Holdings>Held {0} | avg {1} | P/L {2}</VTEHub.Stock.Holdings>
-  <VTEHub.Stock.Quantity>Qty</VTEHub.Stock.Quantity>
-  <VTEHub.Stock.Buy>Buy</VTEHub.Stock.Buy>
-  <VTEHub.Stock.Sell>Sell</VTEHub.Stock.Sell>
-  <VTEHub.Stock.Cost>Cost {0}</VTEHub.Stock.Cost>
-  <VTEHub.Stock.Proceeds>Proceeds {0}</VTEHub.Stock.Proceeds>
-  <VTEHub.Stock.FollowNews>Follow company news</VTEHub.Stock.FollowNews>
-  <VTEHub.Stock.Bought>Bought {0} shares for {1}</VTEHub.Stock.Bought>
-  <VTEHub.Stock.Sold>Sold {0} shares for {1}</VTEHub.Stock.Sold>
-  <VTEHub.ModelUnderpriced>Undervalued</VTEHub.ModelUnderpriced>
-  <VTEHub.ModelFair>Fair</VTEHub.ModelFair>
-  <VTEHub.ModelOverpriced>Overvalued</VTEHub.ModelOverpriced>
-  <VTEHub.ModelValuationTip>Estimated from the operating model with roughly +/-10% to 25% error. Inside the range is considered fair; this is not a guarantee.</VTEHub.ModelValuationTip>
-  <VTEHub.Stock.ViewTrade>Trade</VTEHub.Stock.ViewTrade>
-  <VTEHub.Stock.ViewHoldings>My holdings</VTEHub.Stock.ViewHoldings>
-  <VTEHub.Stock.PortfolioSummary>Value {0} | Cost {1} | P/L {2} | Return {3} | Cash {4}</VTEHub.Stock.PortfolioSummary>
-  <VTEHub.Stock.PortfolioCompany>Company</VTEHub.Stock.PortfolioCompany>
-  <VTEHub.Stock.Held>Held</VTEHub.Stock.Held>
-  <VTEHub.Stock.AvgCost>Avg cost</VTEHub.Stock.AvgCost>
-  <VTEHub.Stock.Price>Price</VTEHub.Stock.Price>
-  <VTEHub.Stock.Value>Value</VTEHub.Stock.Value>
-  <VTEHub.Stock.Allocation>Weight</VTEHub.Stock.Allocation>
-  <VTEHub.Stock.Profit>P/L</VTEHub.Stock.Profit>
-  <VTEHub.Stock.ProfitPct>Return</VTEHub.Stock.ProfitPct>
-  <VTEHub.Stock.Trade>Trade</VTEHub.Stock.Trade>
-  <VTEHub.Stock.NoHoldings>No holdings.</VTEHub.Stock.NoHoldings>
   <VTEHub.Market.Logistics>Logistics index {0} | current shipping ~{1}% | ETA {2}-{3} days</VTEHub.Market.Logistics>
   <VTEHub.Market.DaysRange>ETA {0}-{1} days</VTEHub.Market.DaysRange>
   <VTEHub.Market.Lost>Package lost: {0} x{1}; refunded {2} silver</VTEHub.Market.Lost>
@@ -116,52 +51,8 @@
   <VTEHub.Settings.MarketLossChance>Base loss chance</VTEHub.Settings.MarketLossChance>
   <VTEHub.Settings.EnableDailyNews>Enable daily 5-10 news events</VTEHub.Settings.EnableDailyNews>
   <VTEHub.Settings.DailyNewsImpactScale>Daily news price-impact scale</VTEHub.Settings.DailyNewsImpactScale>
-  <VTEHub.Span1>1 day</VTEHub.Span1>
-  <VTEHub.Book.Open>Open</VTEHub.Book.Open>
-  <VTEHub.Book.Closed>Closed</VTEHub.Book.Closed>
-  <VTEHub.Book.Clock>{0} | Home {1}</VTEHub.Book.Clock>
-  <VTEHub.Book.Depth>Market depth · price, shares</VTEHub.Book.Depth>
-  <VTEHub.Book.NoQuotes>Quotes available 08:00–19:00.</VTEHub.Book.NoQuotes>
-  <VTEHub.Book.Ask>Ask {0}</VTEHub.Book.Ask>
-  <VTEHub.Book.Bid>Bid {0}</VTEHub.Book.Bid>
-  <VTEHub.Book.UseStockPage>Place stock orders through the market depth panel.</VTEHub.Book.UseStockPage>
-  <VTEHub.Book.OrderChanged>Order declined. Check the quote and balance.</VTEHub.Book.OrderChanged>
-  <VTEHub.Book.Thin>Insufficient market depth</VTEHub.Book.Thin>
-  <VTEHub.Book.NoCash>Insufficient cash</VTEHub.Book.NoCash>
-  <VTEHub.Book.NoShares>Insufficient holdings</VTEHub.Book.NoShares>
-  <VTEHub.Book.Estimate>Avg {0} | {1}</VTEHub.Book.Estimate>
-  <VTEHub.Book.NoDaily>Daily candles start at the next full opening.</VTEHub.Book.NoDaily>
-  <VTEHub.Book.Ohlc>O {0}  H {1}  L {2}  C {3}</VTEHub.Book.Ohlc>
   <VTEHub.Industry.Listing>Pilot · {0}</VTEHub.Industry.Listing>
   <VTEHub.Industry.Stockout>Out of stock</VTEHub.Industry.Stockout>
   <VTEHub.Industry.Limited>Above stock</VTEHub.Industry.Limited>
-  <VTEHub.Settings.EnableNeuralInvestors>Enable 30 neural AI investors (5 style groups)</VTEHub.Settings.EnableNeuralInvestors>
-  <VTEHub.Settings.NeuralInvestorsHint>Each model gets an independent 20,000-silver account; they trade beside the 3 rule baselines and are grouped by style.</VTEHub.Settings.NeuralInvestorsHint>
-  <VTEHub.TabInvestors>AI Investors</VTEHub.TabInvestors>
-  <VTEHub.Investors.NoData>No AI investor accounts yet.</VTEHub.Investors.NoData>
-  <VTEHub.Investors.Title>AI Investors · {0} models / {1} style groups / {2} rule baselines</VTEHub.Investors.Title>
-  <VTEHub.Investors.Summary>Last settlement day: {0} · Neural switch: {1}</VTEHub.Investors.Summary>
-  <VTEHub.Investors.Disabled>Neural investors are disabled in settings; existing model accounts are paused.</VTEHub.Investors.Disabled>
-  <VTEHub.Investors.NoModels>Models/manifest.json was not found or is empty; only rule baselines are running.</VTEHub.Investors.NoModels>
-  <VTEHub.Investors.Hint>Group averages first; scroll for all 30 models. ★ marks the validation-selected recommended model.</VTEHub.Investors.Hint>
-  <VTEHub.Investors.ColName>Model / Investor</VTEHub.Investors.ColName>
-  <VTEHub.Investors.ColEquity>Equity</VTEHub.Investors.ColEquity>
-  <VTEHub.Investors.ColReturn>Return</VTEHub.Investors.ColReturn>
-  <VTEHub.Investors.ColDrawdown>Max DD</VTEHub.Investors.ColDrawdown>
-  <VTEHub.Investors.ColTrades>Trades</VTEHub.Investors.ColTrades>
-  <VTEHub.Investors.ColCash>Cash %</VTEHub.Investors.ColCash>
-  <VTEHub.Investors.ColStatus>Status</VTEHub.Investors.ColStatus>
-  <VTEHub.Investors.GroupSummary>{0} ({1})  avg return {2} · avg DD {3} · trades {4}</VTEHub.Investors.GroupSummary>
-  <VTEHub.Investors.RuleGroup>Rule baselines (control, {0})</VTEHub.Investors.RuleGroup>
-  <VTEHub.Investors.Fallback>Rule fallback</VTEHub.Investors.Fallback>
-  <VTEHub.Investors.Ready>Model OK</VTEHub.Investors.Ready>
-  <VTEHub.Investors.RuleStatus>Rule strategy</VTEHub.Investors.RuleStatus>
-  <VTEHub.Stock.ModelCardTitle>Valuation &amp; Earnings</VTEHub.Stock.ModelCardTitle>
-  <VTEHub.Stock.ModelCardBadge>MODEL</VTEHub.Stock.ModelCardBadge>
-  <VTEHub.Stock.ModelAnchorShort>Anchor</VTEHub.Stock.ModelAnchorShort>
-  <VTEHub.Stock.ModelPriceAnchor>Price / Anchor</VTEHub.Stock.ModelPriceAnchor>
-  <VTEHub.Stock.ModelAnchorDeviation>vs Anchor</VTEHub.Stock.ModelAnchorDeviation>
-  <VTEHub.Stock.ModelLastReport>Last Report</VTEHub.Stock.ModelLastReport>
-  <VTEHub.Stock.ModelLastReportValue>Q{0} · surprise {1}</VTEHub.Stock.ModelLastReportValue>
-  <VTEHub.Stock.ModelNote>Model-estimated range; not a guarantee.</VTEHub.Stock.ModelNote>
+  <VTEHub.StockRemoved>Stock investing has been removed in this version.</VTEHub.StockRemoved>
 </LanguageData>
