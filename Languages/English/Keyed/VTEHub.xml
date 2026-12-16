@@ -81,4 +81,6 @@
   <VTEHub.Market.NoPlayerSales>No sales yet.</VTEHub.Market.NoPlayerSales>
   <VTEHub.Market.PlayerSoldSummary>Player listings sold: {0} order(s), {1} unit(s), {2} credited to the payout bank.</VTEHub.Market.PlayerSoldSummary>
   <VTEHub.Market.NoInventoryToSell>No standard stackable goods in colony inventory (excludes gear, quality and unique items).</VTEHub.Market.NoInventoryToSell>
+  <VTEHub.Market.SilverUnit>silver</VTEHub.Market.SilverUnit>
+  <VTEHub.Market.SellPricePrecision>Decimal prices are supported and normalized to market precision (&lt;1: 2 decimals, 1-10: 1 decimal, >=10: integer); sale totals round up to whole silver.</VTEHub.Market.SellPricePrecision>
 </LanguageData>

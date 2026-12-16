@@ -3,7 +3,7 @@
   <name>VTE 贸易中心 · 无股票投资版</name>
   <author>Local</author>
   <packageId>lqy.vte.tradinghub</packageId>
-  <modVersion>2.1.0</modVersion>
+  <modVersion>2.1.1</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>

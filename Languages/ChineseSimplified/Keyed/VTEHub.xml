@@ -81,4 +81,6 @@
   <VTEHub.Market.NoPlayerSales>暂无成交。</VTEHub.Market.NoPlayerSales>
   <VTEHub.Market.PlayerSoldSummary>玩家挂单成交 {0} 笔，共 {1} 件，收入 {2}，已存入收款银行。</VTEHub.Market.PlayerSoldSummary>
   <VTEHub.Market.NoInventoryToSell>殖民地库存中没有可出售的标准堆叠商品（需为普通可堆叠物品，不含装备/品质/独特物品）。</VTEHub.Market.NoInventoryToSell>
+  <VTEHub.Market.SilverUnit>银</VTEHub.Market.SilverUnit>
+  <VTEHub.Market.SellPricePrecision>定价支持小数，并按行情精度自动规范（&lt;1 保留 2 位小数、1~10 保留 1 位、≥10 取整）；成交总额按整银向上取整。</VTEHub.Market.SellPricePrecision>
 </LanguageData>

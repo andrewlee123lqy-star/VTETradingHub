@@ -77,7 +77,7 @@ namespace VTEHub
         public ThingDef Product;
         public int Quantity;
         public int ListedQuantity;
-        public int UnitPrice;
+        public float UnitPrice;
         public int CreatedDay;
         public int PayoutBankFactionId = -1;
         public string PayoutBankName;
@@ -90,7 +90,7 @@ namespace VTEHub
             Scribe_Defs.Look(ref Product, "product");
             Scribe_Values.Look(ref Quantity, "quantity", 0);
             Scribe_Values.Look(ref ListedQuantity, "listedQuantity", 0);
-            Scribe_Values.Look(ref UnitPrice, "unitPrice", 0);
+            Scribe_Values.Look(ref UnitPrice, "unitPrice", 0f);
             Scribe_Values.Look(ref CreatedDay, "createdDay", 0);
             Scribe_Values.Look(ref PayoutBankFactionId, "payoutBankFactionId", -1);
             Scribe_Values.Look(ref PayoutBankName, "payoutBankName");
@@ -104,7 +104,7 @@ namespace VTEHub
         public int Day;
         public ThingDef Product;
         public int Quantity;
-        public int UnitPrice;
+        public float UnitPrice;
         public int Total;
         public float MarketPrice;
         public float PriceRatio;
@@ -115,7 +115,7 @@ namespace VTEHub
             Scribe_Values.Look(ref Day, "day", 0);
             Scribe_Defs.Look(ref Product, "product");
             Scribe_Values.Look(ref Quantity, "quantity", 0);
-            Scribe_Values.Look(ref UnitPrice, "unitPrice", 0);
+            Scribe_Values.Look(ref UnitPrice, "unitPrice", 0f);
             Scribe_Values.Look(ref Total, "total", 0);
             Scribe_Values.Look(ref MarketPrice, "marketPrice", 0f);
             Scribe_Values.Look(ref PriceRatio, "priceRatio", 0f);
@@ -489,6 +489,26 @@ namespace VTEHub
             return Mathf.Clamp(1.45f - 0.55f * priceRatio, 0.20f, 1.50f);
         }
 
+        // Match VTE's market price display precision (GenText.ToStringDecimalIfSmall):
+        //   < 1 silver  -> 2 decimals
+        //   1..10       -> 1 decimal
+        //   >= 10       -> integer
+        // Player listing prices are normalized to the same precision so "set to
+        // market price" yields exactly 0.0% and matches what the Market Prices tab shows.
+        public static float NormalizePlayerPrice(float price)
+        {
+            if (float.IsNaN(price) || float.IsInfinity(price) || price <= 0f) return 0f;
+            if (price < 1f) return Mathf.Round(price * 100f) / 100f;
+            if (price < 10f) return Mathf.Round(price * 10f) / 10f;
+            return Mathf.Round(price);
+        }
+
+        public static string FormatPlayerPrice(float price)
+        {
+            float normalized = NormalizePlayerPrice(price);
+            return normalized <= 0f ? "0" : normalized.ToStringDecimalIfSmall();
+        }
+
         private static bool IsSellableThing(Thing thing)
         {
             return thing != null && !thing.Destroyed && thing.Spawned && thing.def != null && thing.stackCount > 0
@@ -560,10 +580,11 @@ namespace VTEHub
             return quantity - need;
         }
 
-        public bool CreatePlayerListing(ThingDef product, int quantity, int unitPrice, Bank payoutBank, int day, out string message)
+        public bool CreatePlayerListing(ThingDef product, int quantity, float unitPrice, Bank payoutBank, int day, out string message)
         {
             message = "VTEHub.Market.SellInvalid".Translate();
-            if (product == null || quantity <= 0 || quantity > 9999 || unitPrice < 1 || unitPrice > 999999
+            unitPrice = NormalizePlayerPrice(unitPrice);
+            if (product == null || quantity <= 0 || quantity > 9999 || unitPrice < 0.01f || unitPrice > 999999f
                 || payoutBank == null || !WorldResourceLedger.IsStandardProduct(product)) return false;
             int available = CountPlayerItems(product);
             if (available < quantity)
@@ -589,10 +610,10 @@ namespace VTEHub
                 PayoutBankName = payoutBank.Name
             };
             playerListings.Add(listing);
-            float market = WorldResourceLedger.PriceFor(product);
+            float market = NormalizePlayerPrice(WorldResourceLedger.PriceFor(product));
             int chance = Mathf.RoundToInt(BuyerAppearanceChance(market > 0f ? unitPrice / market : 1f) * 100f);
             message = "VTEHub.Market.SellConfirm".Translate(product.LabelCap.ToString(), quantity.ToString(),
-                unitPrice.ToStringMoney(), chance.ToString());
+                FormatPlayerPrice(unitPrice) + " " + "VTEHub.Market.SilverUnit".Translate(), chance.ToString());
             return true;
         }
 
@@ -658,14 +679,15 @@ namespace VTEHub
                 }
                 // A listing created today is first evaluated on the next day.
                 if (listing.CreatedDay >= day) continue;
-                float market = WorldResourceLedger.PriceFor(listing.Product);
+                float market = NormalizePlayerPrice(WorldResourceLedger.PriceFor(listing.Product));
                 if (!WorldResourceLedger.PositiveFinite(market)) continue;
                 float priceRatio = listing.UnitPrice / market;
                 System.Random rng = new System.Random(unchecked((int)Fnv(WorldSeed() + "|player-buyer|" + listing.Id + "|" + day)));
                 if (rng.NextDouble() >= BuyerAppearanceChance(priceRatio)) continue;
                 int demand = rng.Next(1, PlayerBuyerMaxDemand(market) + 1);
                 int qty = Mathf.Clamp(Mathf.RoundToInt(demand * PlayerBuyerQuantityFactor(priceRatio)), 1, listing.Quantity);
-                long total = (long)listing.UnitPrice * qty;
+                // 与供应商购买一致：成交总额向上取整到整银（银行余额为整数银）。
+                long total = (long)Math.Ceiling((double)listing.UnitPrice * qty);
                 Bank bank = FindBank(listing.PayoutBankFactionId);
                 if (bank == null || total <= 0 || bank.DepositAmount > int.MaxValue - total) continue;
                 bank.DepositAmount += (int)total;
