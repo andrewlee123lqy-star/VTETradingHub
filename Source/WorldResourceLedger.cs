@@ -108,7 +108,7 @@ namespace VTEHub
             if (plant.Available == 0) plant.Available = plant.SupplyCapacity * 2;
         }
 
-        private static bool IsStandardProduct(ThingDef product)
+        internal static bool IsStandardProduct(ThingDef product)
         {
             return product.category == ThingCategory.Item && product != ThingDefOf.Silver && product.stackLimit > 1
                 && !product.MadeFromStuff && !product.Minifiable && !product.HasComp(typeof(CompQuality))

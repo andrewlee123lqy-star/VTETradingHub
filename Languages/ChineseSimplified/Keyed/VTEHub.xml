@@ -55,4 +55,30 @@
   <VTEHub.Industry.Stockout>缺货</VTEHub.Industry.Stockout>
   <VTEHub.Industry.Limited>数量超库存</VTEHub.Industry.Limited>
   <VTEHub.StockRemoved>本版本已移除股票投资功能。</VTEHub.StockRemoved>
+  <VTEHub.Market.ViewBuy>购买商品</VTEHub.Market.ViewBuy>
+  <VTEHub.Market.ViewSell>出售 / 我的挂单</VTEHub.Market.ViewSell>
+  <VTEHub.Market.SellInventory>库存商品</VTEHub.Market.SellInventory>
+  <VTEHub.Market.SellSelected>{0} · 库存 {1}</VTEHub.Market.SellSelected>
+  <VTEHub.Market.SellMarketPrice>当前市价 {0} 银/件</VTEHub.Market.SellMarketPrice>
+  <VTEHub.Market.SellButton>挂单出售</VTEHub.Market.SellButton>
+  <VTEHub.Market.SellConfirm>已挂单：{0} x{1}，单价 {2}，预计买家每日出现概率约 {3}%。</VTEHub.Market.SellConfirm>
+  <VTEHub.Market.SellInvalid>请检查商品、数量和单价。</VTEHub.Market.SellInvalid>
+  <VTEHub.Market.SellInsufficient>库存不足（当前可售 {0} 件）。</VTEHub.Market.SellInsufficient>
+  <VTEHub.Market.SellCanceled>已取消挂单，剩余 {0} 件将空投返还。</VTEHub.Market.SellCanceled>
+  <VTEHub.Market.SellNoMap>没有可用的玩家地图，无法处理挂单。</VTEHub.Market.SellNoMap>
+  <VTEHub.Market.SellHint>挂单时商品会从殖民地库存移出托管；每个挂单每天判定一次买家；取消挂单后剩余商品空投返还。</VTEHub.Market.SellHint>
+  <VTEHub.Market.SellPayoutHint>成交款进入挂单时选定的收款银行。</VTEHub.Market.SellPayoutHint>
+  <VTEHub.Market.PriceRelative>相对市价 {0}（{1}）</VTEHub.Market.PriceRelative>
+  <VTEHub.Market.PriceLow>偏低</VTEHub.Market.PriceLow>
+  <VTEHub.Market.PriceHigh>偏高</VTEHub.Market.PriceHigh>
+  <VTEHub.Market.PriceFair>接近市价</VTEHub.Market.PriceFair>
+  <VTEHub.Market.SellChance>预计每日买家出现概率 {0}%，出现后购买约 {1}~{2} 件</VTEHub.Market.SellChance>
+  <VTEHub.Market.PriceMarket>市价</VTEHub.Market.PriceMarket>
+  <VTEHub.Market.MyListings>我的挂单（{0}）</VTEHub.Market.MyListings>
+  <VTEHub.Market.NoPlayerListings>暂无挂单。</VTEHub.Market.NoPlayerListings>
+  <VTEHub.Market.CancelListing>取消挂单</VTEHub.Market.CancelListing>
+  <VTEHub.Market.RecentSales>最近成交</VTEHub.Market.RecentSales>
+  <VTEHub.Market.NoPlayerSales>暂无成交。</VTEHub.Market.NoPlayerSales>
+  <VTEHub.Market.PlayerSoldSummary>玩家挂单成交 {0} 笔，共 {1} 件，收入 {2}，已存入收款银行。</VTEHub.Market.PlayerSoldSummary>
+  <VTEHub.Market.NoInventoryToSell>殖民地库存中没有可出售的标准堆叠商品（需为普通可堆叠物品，不含装备/品质/独特物品）。</VTEHub.Market.NoInventoryToSell>
 </LanguageData>

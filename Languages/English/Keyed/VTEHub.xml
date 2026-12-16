@@ -55,4 +55,30 @@
   <VTEHub.Industry.Stockout>Out of stock</VTEHub.Industry.Stockout>
   <VTEHub.Industry.Limited>Above stock</VTEHub.Industry.Limited>
   <VTEHub.StockRemoved>Stock investing has been removed in this version.</VTEHub.StockRemoved>
+  <VTEHub.Market.ViewBuy>Buy Goods</VTEHub.Market.ViewBuy>
+  <VTEHub.Market.ViewSell>Sell / Listings</VTEHub.Market.ViewSell>
+  <VTEHub.Market.SellInventory>Your Inventory</VTEHub.Market.SellInventory>
+  <VTEHub.Market.SellSelected>{0} · Stock {1}</VTEHub.Market.SellSelected>
+  <VTEHub.Market.SellMarketPrice>Market price {0} silver each</VTEHub.Market.SellMarketPrice>
+  <VTEHub.Market.SellButton>List for Sale</VTEHub.Market.SellButton>
+  <VTEHub.Market.SellConfirm>Listed: {0} x{1} at {2}; estimated daily buyer chance {3}%.</VTEHub.Market.SellConfirm>
+  <VTEHub.Market.SellInvalid>Check the product, quantity and price.</VTEHub.Market.SellInvalid>
+  <VTEHub.Market.SellInsufficient>Not enough inventory ({0} available).</VTEHub.Market.SellInsufficient>
+  <VTEHub.Market.SellCanceled>Listing canceled; {0} unit(s) returning by drop pod.</VTEHub.Market.SellCanceled>
+  <VTEHub.Market.SellNoMap>No player home map is available to handle the listing.</VTEHub.Market.SellNoMap>
+  <VTEHub.Market.SellHint>Goods are escrowed when listed; each listing rolls a buyer once per day; unsold goods return by drop pod when canceled.</VTEHub.Market.SellHint>
+  <VTEHub.Market.SellPayoutHint>Sale proceeds go to the bank selected when the listing was created.</VTEHub.Market.SellPayoutHint>
+  <VTEHub.Market.PriceRelative>vs market {0} ({1})</VTEHub.Market.PriceRelative>
+  <VTEHub.Market.PriceLow>below market</VTEHub.Market.PriceLow>
+  <VTEHub.Market.PriceHigh>above market</VTEHub.Market.PriceHigh>
+  <VTEHub.Market.PriceFair>near market</VTEHub.Market.PriceFair>
+  <VTEHub.Market.SellChance>Daily buyer chance {0}%; buys about {1}-{2} units when appearing</VTEHub.Market.SellChance>
+  <VTEHub.Market.PriceMarket>Market</VTEHub.Market.PriceMarket>
+  <VTEHub.Market.MyListings>My Listings ({0})</VTEHub.Market.MyListings>
+  <VTEHub.Market.NoPlayerListings>No active listings.</VTEHub.Market.NoPlayerListings>
+  <VTEHub.Market.CancelListing>Cancel</VTEHub.Market.CancelListing>
+  <VTEHub.Market.RecentSales>Recent Sales</VTEHub.Market.RecentSales>
+  <VTEHub.Market.NoPlayerSales>No sales yet.</VTEHub.Market.NoPlayerSales>
+  <VTEHub.Market.PlayerSoldSummary>Player listings sold: {0} order(s), {1} unit(s), {2} credited to the payout bank.</VTEHub.Market.PlayerSoldSummary>
+  <VTEHub.Market.NoInventoryToSell>No standard stackable goods in colony inventory (excludes gear, quality and unique items).</VTEHub.Market.NoInventoryToSell>
 </LanguageData>

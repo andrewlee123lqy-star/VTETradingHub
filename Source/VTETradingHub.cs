@@ -118,6 +118,16 @@ namespace VTEHub
         private Vector2 marketListingScroll;
         private Vector2 marketOrderScroll;
         private string marketMessage;
+        private int marketSubView;
+        private Vector2 marketSellInventoryScroll;
+        private Vector2 playerListingScroll;
+        private Vector2 playerSaleScroll;
+        private ThingDef sellSelectedProduct;
+        private int sellQty = 1;
+        private string sellQtyBuffer;
+        private int sellPrice;
+        private string sellPriceBuffer;
+        private string sellMessage;
 
         public Window_TradingHub(Building_TradingTerminal terminal, Pawn negotiator)
         {
@@ -285,8 +295,13 @@ namespace VTEHub
                 int day = Find.TickManager.TicksGame / GenDate.TicksPerDay;
                 comp.EnsureListings(day);
 
+                if (marketSubView == 0) Widgets.DrawHighlight(new Rect(0f, 0f, 90f, 30f));
+                else Widgets.DrawHighlight(new Rect(95f, 0f, 130f, 30f));
+                if (Widgets.ButtonText(new Rect(0f, 0f, 90f, 30f), "VTEHub.Market.ViewBuy".Translate())) marketSubView = 0;
+                if (Widgets.ButtonText(new Rect(95f, 0f, 130f, 30f), "VTEHub.Market.ViewSell".Translate())) marketSubView = 1;
+
                 string bankText = bankFactions[marketBankIndex].Name + " — " + bank.Name;
-                if (Widgets.ButtonText(new Rect(0f, 0f, 430f, 28f), "VTEHub.Market.Bank".Translate() + " " + bankText))
+                if (Widgets.ButtonText(new Rect(235f, 0f, 400f, 28f), "VTEHub.Market.Bank".Translate() + " " + bankText))
                 {
                     List<FloatMenuOption> options = new List<FloatMenuOption>();
                     for (int i = 0; i < bankFactions.Count; i++)
@@ -302,9 +317,14 @@ namespace VTEHub
                     }
                     Find.WindowStack.Add(new FloatMenu(options));
                 }
-                Widgets.Label(new Rect(445f, 0f, 300f, 28f), "VTEHub.Market.Balance".Translate(bank.DepositAmount.ToStringMoney()));
-                Widgets.Label(new Rect(760f, 0f, 300f, 28f),
+                Widgets.Label(new Rect(650f, 0f, 220f, 28f), "VTEHub.Market.Balance".Translate(bank.DepositAmount.ToStringMoney()));
+                Widgets.Label(new Rect(880f, 0f, 300f, 28f),
                     "VTEHub.Market.DailySupply".Translate(day / 15 + 1));
+                if (marketSubView == 1)
+                {
+                    DrawMarketSellView(rect, comp, bank, day);
+                    return;
+                }
 
                 List<Company> list = TradingManager.Instance.companies;
                 if (list == null || list.Count == 0)
@@ -425,6 +445,266 @@ namespace VTEHub
             {
                 GUI.EndGroup();
             }
+        }
+
+        private void SelectSellProduct(PlayerSellable item)
+        {
+            if (item == null || item.Product == null) return;
+            sellSelectedProduct = item.Product;
+            sellQty = 1;
+            sellQtyBuffer = "1";
+            sellPrice = Mathf.Clamp(Mathf.RoundToInt(item.MarketPrice), 1, 999999);
+            sellPriceBuffer = sellPrice.ToString();
+        }
+
+        private void SetSellPrice(int price)
+        {
+            sellPrice = Mathf.Clamp(price, 1, 999999);
+            sellPriceBuffer = sellPrice.ToString();
+        }
+
+        // 商城「出售 / 我的挂单」子页。买家判定逻辑在 MarketplaceComponent 中，
+        // 这里只展示同一套公式算出的每日概率与可能购买量。
+        private void DrawMarketSellView(Rect rect, MarketplaceComponent comp, Bank bank, int day)
+        {
+            float top = 40f;
+            float rightX = 262f;
+            float rightWidth = rect.width - rightX;
+            List<PlayerSellable> inventory = comp.SellableInventory();
+            PlayerSellable selected = sellSelectedProduct == null ? null : inventory.Find(x => x.Product == sellSelectedProduct);
+            if (selected == null && inventory.Count > 0)
+            {
+                SelectSellProduct(inventory[0]);
+                selected = inventory[0];
+            }
+            if (selected == null) sellSelectedProduct = null;
+
+            Widgets.Label(new Rect(0f, top, 250f, 24f), "VTEHub.Market.SellInventory".Translate());
+            Rect listRect = new Rect(0f, top + 28f, 250f, rect.height - top - 30f);
+            Widgets.DrawBoxSolid(listRect, new Color(0f, 0f, 0f, 0.18f));
+            Rect listView = new Rect(0f, 0f, 238f, Mathf.Max(rect.height - top - 30f, inventory.Count * 30f));
+            Widgets.BeginScrollView(new Rect(4f, top + 32f, 242f, rect.height - top - 38f), ref marketSellInventoryScroll, listView);
+            if (inventory.Count == 0)
+                Widgets.Label(new Rect(8f, 4f, 230f, 44f), "VTEHub.Market.NoInventoryToSell".Translate());
+            for (int i = 0; i < inventory.Count; i++)
+            {
+                PlayerSellable item = inventory[i];
+                Rect itemRect = new Rect(0f, i * 30f, 234f, 26f);
+                if (sellSelectedProduct == item.Product) Widgets.DrawHighlight(itemRect);
+                if (Widgets.ButtonText(itemRect, item.Product.LabelCap.ToString() + "  ×" + item.Count))
+                    SelectSellProduct(item);
+            }
+            Widgets.EndScrollView();
+
+            float listTop;
+            if (selected != null)
+            {
+                float market = Mathf.Max(0.01f, selected.MarketPrice);
+                Widgets.Label(new Rect(rightX, top, rightWidth, 24f),
+                    "VTEHub.Market.SellSelected".Translate(selected.Product.LabelCap.ToString(), selected.Count.ToString()));
+                Text.Font = GameFont.Tiny;
+                Widgets.Label(new Rect(rightX, top + 24f, rightWidth, 20f),
+                    "VTEHub.Market.SellMarketPrice".Translate(market.ToString("F1")));
+                Text.Font = GameFont.Small;
+
+                float y = top + 52f;
+                Widgets.Label(new Rect(rightX, y + 2f, 55f, 24f), "VTEHub.Market.Quantity".Translate());
+                int maxQty = Mathf.Max(1, Mathf.Min(selected.Count, 9999));
+                if (Widgets.ButtonText(new Rect(rightX + 58f, y, 34f, 28f), "-"))
+                {
+                    sellQty = Mathf.Max(1, sellQty - 1);
+                    sellQtyBuffer = sellQty.ToString();
+                }
+                if (sellQtyBuffer.NullOrEmpty()) sellQtyBuffer = sellQty.ToString();
+                Widgets.TextFieldNumeric<int>(new Rect(rightX + 96f, y, 90f, 28f), ref sellQty, ref sellQtyBuffer, 1, maxQty);
+                sellQty = Mathf.Clamp(sellQty, 1, maxQty);
+                if (Widgets.ButtonText(new Rect(rightX + 190f, y, 34f, 28f), "+"))
+                {
+                    sellQty = Mathf.Min(maxQty, sellQty + 1);
+                    sellQtyBuffer = sellQty.ToString();
+                }
+
+                y = top + 90f;
+                Widgets.Label(new Rect(rightX, y + 2f, 55f, 24f), "VTEHub.Market.UnitPrice".Translate());
+                if (sellPriceBuffer.NullOrEmpty()) sellPriceBuffer = sellPrice.ToString();
+                Widgets.TextFieldNumeric<int>(new Rect(rightX + 58f, y, 110f, 28f), ref sellPrice, ref sellPriceBuffer, 1, 999999);
+                sellPrice = Mathf.Clamp(sellPrice, 1, 999999);
+                if (Widgets.ButtonText(new Rect(rightX + 180f, y, 64f, 28f), "VTEHub.Market.PriceMarket".Translate()))
+                    SetSellPrice(Mathf.RoundToInt(market));
+                if (Widgets.ButtonText(new Rect(rightX + 248f, y, 64f, 28f), "-10%"))
+                    SetSellPrice(Mathf.RoundToInt(market * 0.9f));
+                if (Widgets.ButtonText(new Rect(rightX + 316f, y, 64f, 28f), "+10%"))
+                    SetSellPrice(Mathf.RoundToInt(market * 1.1f));
+
+                float ratio = sellPrice / market;
+                float diffPct = (ratio - 1f) * 100f;
+                string ratioText = diffPct.ToString("+0.0;-0.0;0.0") + "%";
+                string priceStatus;
+                Color priceColor;
+                if (ratio < 0.95f)
+                {
+                    priceStatus = "VTEHub.Market.PriceLow".Translate();
+                    priceColor = new Color(0.45f, 0.85f, 0.45f);
+                }
+                else if (ratio > 1.05f)
+                {
+                    priceStatus = "VTEHub.Market.PriceHigh".Translate();
+                    priceColor = new Color(0.9f, 0.4f, 0.35f);
+                }
+                else
+                {
+                    priceStatus = "VTEHub.Market.PriceFair".Translate();
+                    priceColor = new Color(0.72f, 0.72f, 0.72f);
+                }
+                y = top + 126f;
+                GUI.color = priceColor;
+                Widgets.Label(new Rect(rightX, y, 360f, 22f), "VTEHub.Market.PriceRelative".Translate(ratioText, priceStatus));
+                GUI.color = Color.white;
+
+                int chance = Mathf.RoundToInt(MarketplaceComponent.BuyerAppearanceChance(ratio) * 100f);
+                float qFactor = MarketplaceComponent.PlayerBuyerQuantityFactor(ratio);
+                int qMin = Mathf.Clamp(Mathf.RoundToInt(1f * qFactor), 1, Mathf.Max(1, sellQty));
+                int qMax = Mathf.Clamp(Mathf.RoundToInt(MarketplaceComponent.PlayerBuyerMaxDemand(market) * qFactor), qMin,
+                    Mathf.Max(1, sellQty));
+                Text.Font = GameFont.Tiny;
+                Widgets.Label(new Rect(rightX, y + 24f, rightWidth, 20f),
+                    "VTEHub.Market.SellChance".Translate(chance.ToString(), qMin.ToString(), qMax.ToString()));
+                Text.Font = GameFont.Small;
+
+                bool canSell = selected.Count >= sellQty && sellQty >= 1 && sellPrice >= 1 && bank != null;
+                if (Widgets.ButtonText(new Rect(rightX, top + 180f, 150f, 30f), "VTEHub.Market.SellButton".Translate(), active: canSell) && canSell)
+                {
+                    string message;
+                    if (comp.CreatePlayerListing(selected.Product, sellQty, sellPrice, bank, day, out message))
+                    {
+                        sellMessage = message;
+                        int remaining = comp.CountPlayerItems(selected.Product);
+                        if (remaining <= 0)
+                        {
+                            sellSelectedProduct = null;
+                            sellQty = 1;
+                            sellQtyBuffer = "1";
+                        }
+                        else if (sellQty > remaining)
+                        {
+                            sellQty = remaining;
+                            sellQtyBuffer = sellQty.ToString();
+                        }
+                    }
+                    else sellMessage = message;
+                }
+                if (!sellMessage.NullOrEmpty())
+                {
+                    Text.Font = GameFont.Tiny;
+                    Widgets.Label(new Rect(rightX, top + 214f, rightWidth, 22f), sellMessage);
+                    Text.Font = GameFont.Small;
+                }
+                Text.Font = GameFont.Tiny;
+                Widgets.Label(new Rect(rightX, top + 238f, rightWidth, 36f),
+                    "VTEHub.Market.SellHint".Translate() + " " + "VTEHub.Market.SellPayoutHint".Translate());
+                Text.Font = GameFont.Small;
+                listTop = top + 282f;
+            }
+            else
+            {
+                if (!sellMessage.NullOrEmpty())
+                {
+                    Widgets.Label(new Rect(rightX, top, rightWidth, 24f), sellMessage);
+                    top += 28f;
+                }
+                listTop = top + 20f;
+            }
+
+            float listHeight = Mathf.Clamp(rect.height * 0.22f, 120f, 200f);
+            Widgets.Label(new Rect(rightX, listTop, rightWidth, 24f),
+                "VTEHub.Market.MyListings".Translate(comp.playerListings.Count.ToString()));
+            Rect listingViewRect = new Rect(rightX, listTop + 28f, rightWidth - 8f, listHeight);
+            Rect listingContent = new Rect(0f, 0f, rightWidth - 28f, Mathf.Max(listHeight, comp.playerListings.Count * 28f + 4f));
+            Widgets.BeginScrollView(listingViewRect, ref playerListingScroll, listingContent);
+            if (comp.playerListings.Count == 0)
+            {
+                Widgets.Label(new Rect(4f, 0f, 400f, 24f), "VTEHub.Market.NoPlayerListings".Translate());
+            }
+            else
+            {
+                List<PlayerListing> snapshot = new List<PlayerListing>(comp.playerListings);
+                bool canceled = false;
+                for (int i = 0; i < snapshot.Count; i++)
+                {
+                    PlayerListing listing = snapshot[i];
+                    if (listing == null || listing.Product == null) continue;
+                    float y = i * 28f;
+                    Rect row = new Rect(0f, y, listingContent.width, 26f);
+                    if (i % 2 == 1) Widgets.DrawLightHighlight(row);
+                    Widgets.Label(new Rect(0f, y, 180f, 26f), listing.Product.LabelCap.ToString());
+                    Widgets.Label(new Rect(185f, y, 55f, 26f), listing.Quantity + "/" + listing.ListedQuantity);
+                    Widgets.Label(new Rect(245f, y, 70f, 26f), listing.UnitPrice.ToStringMoney());
+                    float market = WorldResourceLedger.PriceFor(listing.Product);
+                    if (market > 0f)
+                    {
+                        float ratio = listing.UnitPrice / market;
+                        Color ratioColor = ratio < 0.95f ? new Color(0.45f, 0.85f, 0.45f)
+                            : ratio > 1.05f ? new Color(0.9f, 0.4f, 0.35f) : new Color(0.72f, 0.72f, 0.72f);
+                        GUI.color = ratioColor;
+                        Widgets.Label(new Rect(320f, y, 70f, 26f), ((ratio - 1f) * 100f).ToString("+0.0;-0.0;0.0") + "%");
+                        GUI.color = Color.white;
+                        Widgets.Label(new Rect(395f, y, 65f, 26f),
+                            Mathf.RoundToInt(MarketplaceComponent.BuyerAppearanceChance(ratio) * 100f) + "%");
+                    }
+                    else
+                    {
+                        Widgets.Label(new Rect(320f, y, 65f, 26f), "—");
+                        Widgets.Label(new Rect(395f, y, 65f, 26f), "—");
+                    }
+                    Text.Font = GameFont.Tiny;
+                    Widgets.Label(new Rect(465f, y + 4f, 200f, 20f), listing.PayoutBankName ?? "—");
+                    Text.Font = GameFont.Small;
+                    if (Widgets.ButtonText(new Rect(listingContent.width - 82f, y, 76f, 24f), "VTEHub.Market.CancelListing".Translate()))
+                    {
+                        string message;
+                        if (comp.CancelPlayerListing(listing, out message)) { sellMessage = message; canceled = true; }
+                        else sellMessage = message;
+                    }
+                    if (canceled) break;
+                }
+            }
+            Widgets.EndScrollView();
+
+            float salesTop = listTop + 36f + listHeight;
+            Widgets.Label(new Rect(rightX, salesTop, rightWidth, 24f), "VTEHub.Market.RecentSales".Translate());
+            Rect salesViewRect = new Rect(rightX, salesTop + 28f, rightWidth - 8f, Mathf.Max(60f, rect.height - salesTop - 36f));
+            Rect salesContent = new Rect(0f, 0f, rightWidth - 28f, Mathf.Max(60f, comp.playerSales.Count * 26f + 4f));
+            Widgets.BeginScrollView(salesViewRect, ref playerSaleScroll, salesContent);
+            if (comp.playerSales.Count == 0)
+            {
+                Widgets.Label(new Rect(4f, 0f, 400f, 24f), "VTEHub.Market.NoPlayerSales".Translate());
+            }
+            else
+            {
+                int row = 0;
+                for (int i = comp.playerSales.Count - 1; i >= 0; i--)
+                {
+                    PlayerSale sale = comp.playerSales[i];
+                    if (sale == null || sale.Product == null) continue;
+                    float y = row * 26f;
+                    Rect line = new Rect(0f, y, salesContent.width, 24f);
+                    if (row % 2 == 1) Widgets.DrawLightHighlight(line);
+                    Text.Font = GameFont.Tiny;
+                    Widgets.Label(new Rect(0f, y, 52f, 24f), "D" + sale.Day);
+                    Widgets.Label(new Rect(56f, y, 170f, 24f), sale.Product.LabelCap.ToString());
+                    Widgets.Label(new Rect(230f, y, 52f, 24f), "x" + sale.Quantity);
+                    Widgets.Label(new Rect(286f, y, 78f, 24f), sale.UnitPrice.ToStringMoney());
+                    Widgets.Label(new Rect(366f, y, 92f, 24f), sale.Total.ToStringMoney());
+                    float ratio = sale.PriceRatio;
+                    GUI.color = ratio < 0.95f ? new Color(0.45f, 0.85f, 0.45f)
+                        : ratio > 1.05f ? new Color(0.9f, 0.4f, 0.35f) : new Color(0.72f, 0.72f, 0.72f);
+                    Widgets.Label(new Rect(462f, y, 70f, 24f), ((ratio - 1f) * 100f).ToString("+0.0;-0.0;0.0") + "%");
+                    GUI.color = Color.white;
+                    Text.Font = GameFont.Small;
+                    row++;
+                }
+            }
+            Widgets.EndScrollView();
         }
     }
 }

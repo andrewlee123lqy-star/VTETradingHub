@@ -70,6 +70,66 @@ namespace VTEHub
         }
     }
 
+    // 玩家挂单：挂单时商品已从殖民地地图移出并进入托管；成交/取消/剩余返还都只动这份记录。
+    public sealed class PlayerListing : IExposable
+    {
+        public int Id;
+        public ThingDef Product;
+        public int Quantity;
+        public int ListedQuantity;
+        public int UnitPrice;
+        public int CreatedDay;
+        public int PayoutBankFactionId = -1;
+        public string PayoutBankName;
+        public int TotalSold;
+        public int TotalRevenue;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref Id, "id", 0);
+            Scribe_Defs.Look(ref Product, "product");
+            Scribe_Values.Look(ref Quantity, "quantity", 0);
+            Scribe_Values.Look(ref ListedQuantity, "listedQuantity", 0);
+            Scribe_Values.Look(ref UnitPrice, "unitPrice", 0);
+            Scribe_Values.Look(ref CreatedDay, "createdDay", 0);
+            Scribe_Values.Look(ref PayoutBankFactionId, "payoutBankFactionId", -1);
+            Scribe_Values.Look(ref PayoutBankName, "payoutBankName");
+            Scribe_Values.Look(ref TotalSold, "totalSold", 0);
+            Scribe_Values.Look(ref TotalRevenue, "totalRevenue", 0);
+        }
+    }
+
+    public sealed class PlayerSale : IExposable
+    {
+        public int Day;
+        public ThingDef Product;
+        public int Quantity;
+        public int UnitPrice;
+        public int Total;
+        public float MarketPrice;
+        public float PriceRatio;
+        public string BankName;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref Day, "day", 0);
+            Scribe_Defs.Look(ref Product, "product");
+            Scribe_Values.Look(ref Quantity, "quantity", 0);
+            Scribe_Values.Look(ref UnitPrice, "unitPrice", 0);
+            Scribe_Values.Look(ref Total, "total", 0);
+            Scribe_Values.Look(ref MarketPrice, "marketPrice", 0f);
+            Scribe_Values.Look(ref PriceRatio, "priceRatio", 0f);
+            Scribe_Values.Look(ref BankName, "bankName");
+        }
+    }
+
+    public sealed class PlayerSellable
+    {
+        public ThingDef Product;
+        public int Count;
+        public float MarketPrice;
+    }
+
     public class MarketplaceComponent : GameComponent
     {
         public static MarketplaceComponent Instance;
@@ -80,6 +140,10 @@ namespace VTEHub
         public long orderCounter;
         public List<MarketListing> listings = new List<MarketListing>();
         public List<MarketOrder> orders = new List<MarketOrder>();
+        public List<PlayerListing> playerListings = new List<PlayerListing>();
+        public List<PlayerSale> playerSales = new List<PlayerSale>();
+        public int lastPlayerBuyerDay = -1;
+        public int nextPlayerListingId = 1;
 
         public MarketplaceComponent()
         {
@@ -100,12 +164,24 @@ namespace VTEHub
             Scribe_Values.Look(ref orderCounter, "vteHubMarketOrderCounter", 0L);
             Scribe_Collections.Look(ref listings, "vteHubMarketListings", LookMode.Deep);
             Scribe_Collections.Look(ref orders, "vteHubMarketOrders", LookMode.Deep);
+            Scribe_Collections.Look(ref playerListings, "vteHubPlayerListings", LookMode.Deep);
+            Scribe_Collections.Look(ref playerSales, "vteHubPlayerSales", LookMode.Deep);
+            Scribe_Values.Look(ref lastPlayerBuyerDay, "vteHubLastPlayerBuyerDay", -1);
+            Scribe_Values.Look(ref nextPlayerListingId, "vteHubNextPlayerListingId", 1);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 if (listings == null) listings = new List<MarketListing>();
                 if (orders == null) orders = new List<MarketOrder>();
+                if (playerListings == null) playerListings = new List<PlayerListing>();
+                if (playerSales == null) playerSales = new List<PlayerSale>();
                 listings.RemoveAll(x => x == null || x.thing == null);
                 orders.RemoveAll(x => x == null || (!x.IsPilot && x.thing == null));
+                playerListings.RemoveAll(x => x == null || x.Product == null || x.Quantity <= 0);
+                playerSales.RemoveAll(x => x == null || x.Product == null);
+                if (playerSales.Count > 50) playerSales.RemoveRange(0, playerSales.Count - 50);
+                if (nextPlayerListingId < 1) nextPlayerListingId = 1;
+                foreach (PlayerListing listing in playerListings)
+                    if (listing.Id >= nextPlayerListingId) nextPlayerListingId = listing.Id + 1;
                 for (int i = 0; i < orders.Count; i++)
                 {
                     MarketOrder order = orders[i];
@@ -125,6 +201,12 @@ namespace VTEHub
             UpdateLogistics(day);
 
             if (ticks % 250 != 0) return;
+            if (day > lastPlayerBuyerDay)
+            {
+                lastPlayerBuyerDay = day;
+                try { EvaluatePlayerBuyers(day); }
+                catch (Exception ex) { Log.WarningOnce("[VTEHub] Player listing buyer evaluation failed: " + ex, 190337510); }
+            }
             for (int i = orders.Count - 1; i >= 0; i--)
             {
                 MarketOrder order = orders[i];
@@ -379,6 +461,236 @@ namespace VTEHub
             orders.Add(order);
             message = "VTEHub.Market.Ordered".Translate(label, qty, total.ToStringMoney(), minDays.ToString(), maxDays.ToString());
             return true;
+        }
+
+        // -----------------------------------------------------------------
+        // Player listings: daily buyer demand based on price vs. market.
+        // Each listing is evaluated once per game day; the code below is the
+        // single source of truth for both the simulation and the UI hints.
+        // -----------------------------------------------------------------
+
+        // Price ratio = listing price / current VTE market price.
+        // At market price the daily buyer appearance chance is 50%; every 1%
+        // below market adds ~1.1 percentage points, above market subtracts.
+        public static float BuyerAppearanceChance(float priceRatio)
+        {
+            return Mathf.Clamp(0.50f + (1f - priceRatio) * 1.1f, 0.02f, 0.95f);
+        }
+
+        // Daily base demand for one buyer: cheaper goods support larger units.
+        public static int PlayerBuyerMaxDemand(float marketPrice)
+        {
+            return Mathf.Clamp(Mathf.RoundToInt(1800f / Mathf.Max(1f, marketPrice)), 1, 30);
+        }
+
+        // A buyer who appears buys more when the listing is below market.
+        public static float PlayerBuyerQuantityFactor(float priceRatio)
+        {
+            return Mathf.Clamp(1.45f - 0.55f * priceRatio, 0.20f, 1.50f);
+        }
+
+        private static bool IsSellableThing(Thing thing)
+        {
+            return thing != null && !thing.Destroyed && thing.Spawned && thing.def != null && thing.stackCount > 0
+                && thing.def.category == ThingCategory.Item && WorldResourceLedger.IsStandardProduct(thing.def);
+        }
+
+        public List<PlayerSellable> SellableInventory()
+        {
+            Dictionary<ThingDef, int> counts = new Dictionary<ThingDef, int>();
+            foreach (Map map in Find.Maps)
+            {
+                if (map == null || !map.IsPlayerHome) continue;
+                foreach (Thing thing in map.listerThings.AllThings)
+                {
+                    if (!IsSellableThing(thing)) continue;
+                    int count;
+                    counts.TryGetValue(thing.def, out count);
+                    counts[thing.def] = count + thing.stackCount;
+                }
+            }
+            List<PlayerSellable> result = new List<PlayerSellable>();
+            foreach (KeyValuePair<ThingDef, int> pair in counts)
+            {
+                float price = WorldResourceLedger.PriceFor(pair.Key);
+                if (!WorldResourceLedger.PositiveFinite(price)) continue;
+                result.Add(new PlayerSellable { Product = pair.Key, Count = pair.Value, MarketPrice = price });
+            }
+            return result.OrderBy(x => x.Product.LabelCap.ToString(), StringComparer.Ordinal).ToList();
+        }
+
+        public int CountPlayerItems(ThingDef product)
+        {
+            if (product == null) return 0;
+            int total = 0;
+            foreach (Map map in Find.Maps)
+            {
+                if (map == null || !map.IsPlayerHome) continue;
+                foreach (Thing thing in map.listerThings.AllThings)
+                {
+                    if (IsSellableThing(thing) && thing.def == product) total += thing.stackCount;
+                }
+            }
+            return total;
+        }
+
+        private int RemovePlayerItems(ThingDef product, int quantity)
+        {
+            int need = quantity;
+            foreach (Map map in Find.Maps)
+            {
+                if (map == null || !map.IsPlayerHome || need <= 0) continue;
+                foreach (Thing thing in map.listerThings.AllThings.ToList())
+                {
+                    if (need <= 0) break;
+                    if (!IsSellableThing(thing) || thing.def != product) continue;
+                    int take = Math.Min(need, thing.stackCount);
+                    need -= take;
+                    if (take >= thing.stackCount)
+                    {
+                        thing.Destroy(DestroyMode.Vanish);
+                    }
+                    else
+                    {
+                        Thing part = thing.SplitOff(take);
+                        part.Destroy(DestroyMode.Vanish);
+                    }
+                }
+            }
+            return quantity - need;
+        }
+
+        public bool CreatePlayerListing(ThingDef product, int quantity, int unitPrice, Bank payoutBank, int day, out string message)
+        {
+            message = "VTEHub.Market.SellInvalid".Translate();
+            if (product == null || quantity <= 0 || quantity > 9999 || unitPrice < 1 || unitPrice > 999999
+                || payoutBank == null || !WorldResourceLedger.IsStandardProduct(product)) return false;
+            int available = CountPlayerItems(product);
+            if (available < quantity)
+            {
+                message = "VTEHub.Market.SellInsufficient".Translate(available.ToString());
+                return false;
+            }
+            int removed = RemovePlayerItems(product, quantity);
+            if (removed != quantity)
+            {
+                message = "VTEHub.Market.SellInsufficient".Translate((available - removed).ToString());
+                return false;
+            }
+            PlayerListing listing = new PlayerListing
+            {
+                Id = nextPlayerListingId++,
+                Product = product,
+                Quantity = quantity,
+                ListedQuantity = quantity,
+                UnitPrice = unitPrice,
+                CreatedDay = day,
+                PayoutBankFactionId = payoutBank.parentFaction == null ? -1 : payoutBank.parentFaction.loadID,
+                PayoutBankName = payoutBank.Name
+            };
+            playerListings.Add(listing);
+            float market = WorldResourceLedger.PriceFor(product);
+            int chance = Mathf.RoundToInt(BuyerAppearanceChance(market > 0f ? unitPrice / market : 1f) * 100f);
+            message = "VTEHub.Market.SellConfirm".Translate(product.LabelCap.ToString(), quantity.ToString(),
+                unitPrice.ToStringMoney(), chance.ToString());
+            return true;
+        }
+
+        public bool CancelPlayerListing(PlayerListing listing, out string message)
+        {
+            message = "VTEHub.Market.SellInvalid".Translate();
+            if (listing == null || !playerListings.Contains(listing)) return false;
+            Map map = Find.AnyPlayerHomeMap;
+            if (map == null)
+            {
+                message = "VTEHub.Market.SellNoMap".Translate();
+                return false;
+            }
+            int remaining = listing.Quantity;
+            if (remaining > 0 && listing.Product != null)
+            {
+                List<Thing> returns = new List<Thing>();
+                int left = remaining;
+                int stackLimit = Mathf.Max(1, listing.Product.stackLimit);
+                while (left > 0)
+                {
+                    Thing thing = ThingMaker.MakeThing(listing.Product, null);
+                    int stack = Mathf.Min(left, stackLimit);
+                    thing.stackCount = stack;
+                    returns.Add(thing);
+                    left -= stack;
+                }
+                DropPodUtility.DropThingsNear(DropCellFinder.TradeDropSpot(map), map, returns, 110, false, false, false, false, false, null);
+            }
+            playerListings.Remove(listing);
+            message = "VTEHub.Market.SellCanceled".Translate(remaining.ToString());
+            return true;
+        }
+
+        private static Bank FindBank(int bankFactionId)
+        {
+            if (TradingManager.Instance == null || TradingManager.Instance.banksByFaction == null) return null;
+            Bank bank = null;
+            if (bankFactionId >= 0)
+            {
+                bank = TradingManager.Instance.banksByFaction
+                    .Where(x => x.Key != null && x.Key.loadID == bankFactionId)
+                    .Select(x => x.Value)
+                    .FirstOrDefault();
+            }
+            if (bank == null) bank = TradingManager.Instance.Banks.FirstOrDefault();
+            return bank;
+        }
+
+        private void EvaluatePlayerBuyers(int day)
+        {
+            if (playerListings == null || playerListings.Count == 0) return;
+            int soldListings = 0;
+            int totalUnits = 0;
+            int totalRevenue = 0;
+            for (int i = playerListings.Count - 1; i >= 0; i--)
+            {
+                PlayerListing listing = playerListings[i];
+                if (listing == null || listing.Product == null || listing.Quantity <= 0)
+                {
+                    playerListings.RemoveAt(i);
+                    continue;
+                }
+                // A listing created today is first evaluated on the next day.
+                if (listing.CreatedDay >= day) continue;
+                float market = WorldResourceLedger.PriceFor(listing.Product);
+                if (!WorldResourceLedger.PositiveFinite(market)) continue;
+                float priceRatio = listing.UnitPrice / market;
+                System.Random rng = new System.Random(unchecked((int)Fnv(WorldSeed() + "|player-buyer|" + listing.Id + "|" + day)));
+                if (rng.NextDouble() >= BuyerAppearanceChance(priceRatio)) continue;
+                int demand = rng.Next(1, PlayerBuyerMaxDemand(market) + 1);
+                int qty = Mathf.Clamp(Mathf.RoundToInt(demand * PlayerBuyerQuantityFactor(priceRatio)), 1, listing.Quantity);
+                long total = (long)listing.UnitPrice * qty;
+                Bank bank = FindBank(listing.PayoutBankFactionId);
+                if (bank == null || total <= 0 || bank.DepositAmount > int.MaxValue - total) continue;
+                bank.DepositAmount += (int)total;
+                listing.Quantity -= qty;
+                listing.TotalSold += qty;
+                listing.TotalRevenue += (int)total;
+                playerSales.Add(new PlayerSale
+                {
+                    Day = day, Product = listing.Product, Quantity = qty, UnitPrice = listing.UnitPrice,
+                    Total = (int)total, MarketPrice = market, PriceRatio = priceRatio, BankName = bank.Name
+                });
+                soldListings++;
+                totalUnits += qty;
+                totalRevenue += (int)total;
+                if (listing.Quantity <= 0) playerListings.RemoveAt(i);
+            }
+            if (playerSales.Count > 50) playerSales.RemoveRange(0, playerSales.Count - 50);
+            if (soldListings > 0)
+            {
+                Messages.Message("VTEHub.Market.PlayerSoldSummary".Translate(
+                    soldListings.ToString(), totalUnits.ToString(), totalRevenue.ToStringMoney()),
+                    MessageTypeDefOf.PositiveEvent);
+                Log.Message("[VTEHub] Player listings sold: " + soldListings + " listing(s), "
+                            + totalUnits + " unit(s), +" + totalRevenue + " silver.");
+            }
         }
 
         private static uint Fnv(string text)
