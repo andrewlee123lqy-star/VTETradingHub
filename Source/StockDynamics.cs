@@ -86,6 +86,9 @@ namespace VTEHub
         public float lastReportCost;
         public float lastReportProfit;
         public float lastReportSurprise;
+        // (current report profit - previous report profit) / abs(previous report profit);
+        // NaN until a second report exists. This is the Stage-3/4 reported_profit_change feature.
+        public float lastReportProfitChange = float.NaN;
         public bool mainProductAccounting;
         public List<CompanyQuarterReport> quarterlyReports = new List<CompanyQuarterReport>();
 
@@ -116,6 +119,7 @@ namespace VTEHub
             Scribe_Values.Look(ref lastReportCost, "lastReportCost", 0f);
             Scribe_Values.Look(ref lastReportProfit, "lastReportProfit", 0f);
             Scribe_Values.Look(ref lastReportSurprise, "lastReportSurprise", 0f);
+            Scribe_Values.Look(ref lastReportProfitChange, "lastReportProfitChange", float.NaN);
             Scribe_Values.Look(ref mainProductAccounting, "mainProductAccounting", false);
             Scribe_Collections.Look(ref quarterlyReports, "quarterlyReports", LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
@@ -281,6 +285,9 @@ namespace VTEHub
                 Units = state.quarterUnits + plant.DailySales
             };
             state.quarterlyReports.Add(report);
+            float previousReport = state.lastReportQuarter >= 0 ? state.lastReportProfit : float.NaN;
+            state.lastReportProfitChange = state.lastReportQuarter >= 0 && Mathf.Abs(previousReport) > 1e-8f
+                ? (float)((report.Profit - previousReport) / Math.Abs(previousReport)) : float.NaN;
             UpdateLastReport(state, report);
             if (VTEHubMod.StockModelEnabled)
             {

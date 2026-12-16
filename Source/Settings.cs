@@ -7,6 +7,7 @@ namespace VTEHub
     public class VTEHubSettings : ModSettings
     {
         public bool enableStockModel = true;
+        public bool enableNeuralInvestors = true;
         public bool exportInvestorCsv = true;
         public float volatilityScale = 1f;
         public float reversionStrength = 0.02f;
@@ -26,6 +27,7 @@ namespace VTEHub
         {
             base.ExposeData();
             Scribe_Values.Look(ref enableStockModel, "enableStockModel", true);
+            Scribe_Values.Look(ref enableNeuralInvestors, "enableNeuralInvestors", true);
             Scribe_Values.Look(ref exportInvestorCsv, "exportInvestorCsv", true);
             Scribe_Values.Look(ref volatilityScale, "volatilityScale", 1f);
             Scribe_Values.Look(ref reversionStrength, "reversionStrength", 0.02f);
@@ -50,6 +52,7 @@ namespace VTEHub
         public VTEHubMod(ModContentPack content) : base(content)
         {
             Settings = GetSettings<VTEHubSettings>();
+            NeuralNetModelLoader.SetRoot(content.RootDir);
         }
 
         public static bool StockModelEnabled
@@ -60,6 +63,11 @@ namespace VTEHub
         public static bool InvestorCsvEnabled
         {
             get { return Settings == null || Settings.exportInvestorCsv; }
+        }
+
+        public static bool NeuralInvestorsEnabled
+        {
+            get { return Settings == null || Settings.enableNeuralInvestors; }
         }
 
         public static float VolatilityScale
@@ -144,6 +152,8 @@ namespace VTEHub
                 list.Label("VTEHub.Settings.Reversion".Translate() + " " + Settings.reversionStrength.ToString("0.000"));
                 Settings.reversionStrength = list.Slider(Settings.reversionStrength, 0f, 0.2f);
                 list.CheckboxLabeled("VTEHub.Settings.InvestorCsv".Translate(), ref Settings.exportInvestorCsv);
+                list.CheckboxLabeled("VTEHub.Settings.EnableNeuralInvestors".Translate(), ref Settings.enableNeuralInvestors);
+                list.Label("VTEHub.Settings.NeuralInvestorsHint".Translate());
                 list.Label("VTEHub.Settings.PriceLimit".Translate() + " " + Settings.priceLimit.ToStringPercent());
                 Settings.priceLimit = list.Slider(Settings.priceLimit, 0.01f, 0.5f);
                 list.Label("VTEHub.Settings.OperatingPressure".Translate() + " " + Settings.operatingPressure.ToStringPercent());
@@ -179,6 +189,7 @@ namespace VTEHub
             if (list.ButtonText("VTEHub.Settings.Reset".Translate()))
             {
                 Settings.enableStockModel = true;
+                Settings.enableNeuralInvestors = true;
                 Settings.exportInvestorCsv = true;
                 Settings.volatilityScale = 1f;
                 Settings.reversionStrength = 0.02f;

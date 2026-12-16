@@ -244,6 +244,7 @@ namespace VTEHub
             StockDynamicsComponent dynamics = StockDynamicsComponent.Instance;
             bool settleInvestors = investors != null && dynamics != null && VTEHubMod.StockModelEnabled;
             WorldResourceLedger ledger = WorldResourceLedger.Instance;
+            List<News> todayNews = settleInvestors ? InvestorNewsFeatures.TodayNews() : null;
             List<InvestorQuote> quotes = new List<InvestorQuote>();
             foreach (Company company in companies)
             {
@@ -260,11 +261,17 @@ namespace VTEHub
                         if (state != null && TradeExecutor.PositiveFinite(state.anchor))
                         {
                             IndustrialPlant plant = ledger == null ? null : ledger.PlantFor(company.loadID);
+                            double baseline = plant == null ? double.NaN : plant.SupplyCapacity * 5d;
+                            InvestorNewsSnapshot news = InvestorNewsFeatures.Compute(company, state, plant, todayNews);
                             quotes.Add(new InvestorQuote(company.GetUniqueLoadID(), candle.Close, state.anchor,
                                 candle.Close / (double)previous - 1d, Math.Sqrt(Math.Max(0f, state.variance)),
                                 plant == null || plant.Suspended ? 0 : plant.Available, state.quarterProfit,
                                 plant == null || plant.Suspended ? double.NaN : plant.DaysOfStock,
-                                plant == null ? double.NaN : ledger.Utilization(plant)));
+                                plant == null ? double.NaN : ledger.Utilization(plant),
+                                ReturnOver(book.History, 3), ReturnOver(book.History, 7),
+                                state.lastReportProfitChange, baseline,
+                                news.CompanyTone, news.SectorTone, news.MacroTone,
+                                news.GoodsTone, news.GoodsPricePressure));
                         }
                     }
                 }
@@ -272,6 +279,14 @@ namespace VTEHub
             }
             if (quotes.Count > 0)
                 investors.SettleDay(session, quotes, VTEHubMod.InvestorCsvEnabled ? GenFilePaths.SaveDataFolderPath : null);
+        }
+
+        private static double ReturnOver(List<StockCandle> history, int days)
+        {
+            if (history == null || days <= 0 || history.Count <= days) return double.NaN;
+            float past = history[history.Count - 1 - days].Close;
+            float current = history[history.Count - 1].Close;
+            return past > 0f ? current / (double)past - 1d : double.NaN;
         }
 
         public bool TryTrade(Company company, Bank bank, bool buy, int quantity, out int silver)

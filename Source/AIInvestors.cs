@@ -34,6 +34,15 @@ namespace VTEHub
         public readonly double QuarterProfit;
         public readonly double InventoryDays;
         public readonly double CapacityUtilization;
+        public readonly double Return3d;
+        public readonly double Return7d;
+        public readonly double ReportedProfitChange;
+        public readonly double InventoryBaseline;
+        public readonly double CompanyNewsTone;
+        public readonly double SectorNewsTone;
+        public readonly double MacroNewsTone;
+        public readonly double GoodsNewsTone;
+        public readonly double GoodsPricePressure;
 
         public InvestorQuote(string stockId, double price, double valuation, double dailyReturn,
             double volatility, double inventory, double quarterProfit) : this(stockId, price, valuation, dailyReturn,
@@ -41,6 +50,15 @@ namespace VTEHub
 
         public InvestorQuote(string stockId, double price, double valuation, double dailyReturn,
             double volatility, double inventory, double quarterProfit, double inventoryDays, double capacityUtilization)
+            : this(stockId, price, valuation, dailyReturn, volatility, inventory, quarterProfit, inventoryDays,
+                capacityUtilization, double.NaN, double.NaN, double.NaN, double.NaN,
+                double.NaN, double.NaN, double.NaN, double.NaN, double.NaN) { }
+
+        public InvestorQuote(string stockId, double price, double valuation, double dailyReturn,
+            double volatility, double inventory, double quarterProfit, double inventoryDays, double capacityUtilization,
+            double return3d, double return7d, double reportedProfitChange, double inventoryBaseline,
+            double companyNewsTone, double sectorNewsTone, double macroNewsTone, double goodsNewsTone,
+            double goodsPricePressure)
         {
             StockId = stockId;
             Price = price;
@@ -51,6 +69,15 @@ namespace VTEHub
             QuarterProfit = quarterProfit;
             InventoryDays = inventoryDays;
             CapacityUtilization = capacityUtilization;
+            Return3d = return3d;
+            Return7d = return7d;
+            ReportedProfitChange = reportedProfitChange;
+            InventoryBaseline = inventoryBaseline;
+            CompanyNewsTone = companyNewsTone;
+            SectorNewsTone = sectorNewsTone;
+            MacroNewsTone = macroNewsTone;
+            GoodsNewsTone = goodsNewsTone;
+            GoodsPricePressure = goodsPricePressure;
         }
     }
 
@@ -145,6 +172,11 @@ namespace VTEHub
         public string InvestorId;
         public string Name;
         public string StrategyId;
+        public string ModelId;
+        public string StyleId;
+        public string StyleLabel;
+        public string Variant;
+        public int TradeCount;
         public double Threshold;
         public double Cash = StartingCash;
         public double PeakEquity = StartingCash;
@@ -173,6 +205,7 @@ namespace VTEHub
         internal void RecordFill(InvestorFill fill)
         {
             recentFills.Add(fill);
+            TradeCount++;
             if (recentFills.Count > FillHistoryLimit) recentFills.RemoveAt(0);
         }
 
@@ -181,6 +214,11 @@ namespace VTEHub
             Scribe_Values.Look(ref InvestorId, "investorId");
             Scribe_Values.Look(ref Name, "name");
             Scribe_Values.Look(ref StrategyId, "strategyId");
+            Scribe_Values.Look(ref ModelId, "modelId");
+            Scribe_Values.Look(ref StyleId, "styleId");
+            Scribe_Values.Look(ref StyleLabel, "styleLabel");
+            Scribe_Values.Look(ref Variant, "variant");
+            Scribe_Values.Look(ref TradeCount, "tradeCount", 0);
             Scribe_Values.Look(ref Threshold, "threshold");
             Scribe_Values.Look(ref Cash, "cash", StartingCash);
             Scribe_Values.Look(ref PeakEquity, "peakEquity", StartingCash);
@@ -266,12 +304,51 @@ namespace VTEHub
     public sealed class AIInvestorComponent : GameComponent
     {
         private const string RuleStrategyId = "rule-value";
+        private static readonly string[] RuleInvestorIds = { "value-10", "value-15", "value-20" };
         private int lastSettledDay = -1;
         private List<AIInvestorAccount> accounts = new List<AIInvestorAccount>();
         private string csvPath;
 
         public AIInvestorComponent() { }
         public AIInvestorComponent(Game game) { }
+
+        public List<AIInvestorAccount> Accounts
+        {
+            get { EnsureAccounts(); return accounts; }
+        }
+
+        public int LastSettledDay { get { return lastSettledDay; } }
+
+        // Creates the three rule baselines once and then the 30 neural-model
+        // accounts from Models/manifest.json.  Existing saves keep their old
+        // rule accounts and gain the model accounts on first access/settlement.
+        public void EnsureAccounts()
+        {
+            if (accounts == null) accounts = new List<AIInvestorAccount>();
+            for (int i = 0; i < RuleInvestorIds.Length; i++)
+            {
+                string id = RuleInvestorIds[i];
+                if (accounts.Any(a => a != null && a.InvestorId == id)) continue;
+                accounts.Add(CreateAccount(id, 0.10d + 0.05d * i));
+            }
+            if (!VTEHubMod.NeuralInvestorsEnabled) return;
+            NeuralNetModelLoader.EnsureLoaded();
+            foreach (NeuralModelInfo info in NeuralNetModelLoader.Models)
+            {
+                if (info == null || string.IsNullOrEmpty(info.Persona) || string.IsNullOrEmpty(info.ModelId)) continue;
+                string investorId = "ai-" + info.Persona;
+                AIInvestorAccount existing = accounts.FirstOrDefault(a => a != null && a.InvestorId == investorId);
+                if (existing != null)
+                {
+                    if (string.IsNullOrEmpty(existing.ModelId)) existing.ModelId = info.ModelId;
+                    if (string.IsNullOrEmpty(existing.StyleId)) existing.StyleId = info.StyleId;
+                    if (string.IsNullOrEmpty(existing.StyleLabel)) existing.StyleLabel = info.StyleLabel;
+                    if (string.IsNullOrEmpty(existing.Variant)) existing.Variant = info.Variant;
+                    continue;
+                }
+                accounts.Add(CreateNeuralAccount(info));
+            }
+        }
 
         public override void ExposeData()
         {
@@ -284,20 +361,29 @@ namespace VTEHub
         public void SettleDay(int day, List<InvestorQuote> quotes, string saveDataFolder)
         {
             if (day <= lastSettledDay || quotes.Count == 0) return;
-            if (accounts.Count == 0)
-            {
-                accounts.Add(CreateAccount("value-10", 0.10d));
-                accounts.Add(CreateAccount("value-15", 0.15d));
-                accounts.Add(CreateAccount("value-20", 0.20d));
-            }
+            EnsureAccounts();
 
             StringBuilder csv = string.IsNullOrEmpty(saveDataFolder) ? null : new StringBuilder();
-            List<InvestorQuote> ordered = quotes.OrderBy(q => q.Price / q.Valuation)
+            List<InvestorQuote> orderedRule = quotes.OrderBy(q => q.Price / q.Valuation)
                 .ThenBy(q => q.StockId, StringComparer.Ordinal).ToList();
+            // Neural portfolio layer ranks by score and uses StockId as the
+            // deterministic tie-breaker; symbol order matches the Python env.
+            List<InvestorQuote> orderedNeural = quotes.OrderBy(q => q.StockId, StringComparer.Ordinal).ToList();
             foreach (AIInvestorAccount account in accounts)
             {
-                if (account == null || account.StrategyId != RuleStrategyId) continue;
-                SettleAccount(day, account, ordered, new RuleBasedStrategy(account.Threshold), csv);
+                if (account == null || string.IsNullOrEmpty(account.StrategyId)) continue;
+                if (!string.IsNullOrEmpty(account.ModelId))
+                {
+                    if (!VTEHubMod.NeuralInvestorsEnabled) continue;
+                    NeuralModelInfo info = NeuralNetModelLoader.Find(account.ModelId);
+                    if (info == null && account.InvestorId != null && account.InvestorId.StartsWith("ai-", StringComparison.Ordinal))
+                        info = NeuralNetModelLoader.FindByPersona(account.InvestorId.Substring(3));
+                    SettleAccount(day, account, orderedNeural, new NeuralNetStrategy(info), csv);
+                }
+                else if (account.StrategyId == RuleStrategyId)
+                {
+                    SettleAccount(day, account, orderedRule, new RuleBasedStrategy(account.Threshold), csv);
+                }
             }
             lastSettledDay = day;
             // 报表失败不影响账本，也不触发交易重试。
@@ -307,6 +393,21 @@ namespace VTEHub
         private static AIInvestorAccount CreateAccount(string investorId, double threshold)
         {
             return new AIInvestorAccount { InvestorId = investorId, Name = investorId, StrategyId = RuleStrategyId, Threshold = threshold };
+        }
+
+        private static AIInvestorAccount CreateNeuralAccount(NeuralModelInfo info)
+        {
+            return new AIInvestorAccount
+            {
+                InvestorId = "ai-" + info.Persona,
+                Name = string.IsNullOrEmpty(info.DisplayName) ? info.Persona : info.DisplayName,
+                StrategyId = "neural:" + info.ModelId,
+                ModelId = info.ModelId,
+                StyleId = info.StyleId,
+                StyleLabel = info.StyleLabel,
+                Variant = info.Variant,
+                Threshold = info.Portfolio == null ? 0.50d : info.Portfolio.ScoreThreshold
+            };
         }
 
         private sealed class Decision
@@ -326,14 +427,18 @@ namespace VTEHub
             }
 
             double openingEquity = account.Equity;
-            List<Decision> decisions = new List<Decision>(quotes.Count);
+            List<MarketObservation> observations = new List<MarketObservation>(quotes.Count);
             foreach (InvestorQuote quote in quotes)
             {
                 InvestorPosition position = account.FindPosition(quote.StockId);
-                MarketObservation observation = new MarketObservation(quote, account.Cash, openingEquity,
-                    position == null ? 0 : position.Shares, position == null ? 0d : position.AverageCost);
-                decisions.Add(new Decision { Before = observation, Action = strategy.Decide(observation) });
+                observations.Add(new MarketObservation(quote, account.Cash, openingEquity,
+                    position == null ? 0 : position.Shares, position == null ? 0d : position.AverageCost));
             }
+            NeuralNetStrategy neural = strategy as NeuralNetStrategy;
+            if (neural != null) neural.PrepareDay(day, observations);
+            List<Decision> decisions = new List<Decision>(quotes.Count);
+            foreach (MarketObservation observation in observations)
+                decisions.Add(new Decision { Before = observation, Action = strategy.Decide(observation) });
 
             // 卖出后再按折价顺序买入，执行器按每笔成交后的最新账户重验风控。
             foreach (Decision decision in decisions)

@@ -135,4 +135,25 @@
   <VTEHub.Industry.Listing>试点 · {0}</VTEHub.Industry.Listing>
   <VTEHub.Industry.Stockout>缺货</VTEHub.Industry.Stockout>
   <VTEHub.Industry.Limited>数量超库存</VTEHub.Industry.Limited>
+  <VTEHub.Settings.EnableNeuralInvestors>启用 30 个神经网络 AI 投资者（5 大流派）</VTEHub.Settings.EnableNeuralInvestors>
+  <VTEHub.Settings.NeuralInvestorsHint>每个模型独立账户 20,000 银；与 3 个规则基准同场交易，按风格分组展示。</VTEHub.Settings.NeuralInvestorsHint>
+  <VTEHub.TabInvestors>AI 投资者</VTEHub.TabInvestors>
+  <VTEHub.Investors.NoData>暂无 AI 投资者账户。</VTEHub.Investors.NoData>
+  <VTEHub.Investors.Title>AI 投资者 · {0} 个模型 / {1} 大流派 / {2} 个规则基准</VTEHub.Investors.Title>
+  <VTEHub.Investors.Summary>最近结算日：{0} · 神经网络开关：{1}</VTEHub.Investors.Summary>
+  <VTEHub.Investors.Disabled>神经网络投资者已在设置中关闭；现有模型账户暂停交易。</VTEHub.Investors.Disabled>
+  <VTEHub.Investors.NoModels>未找到 Models/manifest.json 或模型清单为空；仅规则基准运行。</VTEHub.Investors.NoModels>
+  <VTEHub.Investors.Hint>按流派分组查看平均表现；滚动查看 30 个模型明细。★ 为验证集选出的推荐模型。</VTEHub.Investors.Hint>
+  <VTEHub.Investors.ColName>模型 / 投资者</VTEHub.Investors.ColName>
+  <VTEHub.Investors.ColEquity>权益</VTEHub.Investors.ColEquity>
+  <VTEHub.Investors.ColReturn>收益</VTEHub.Investors.ColReturn>
+  <VTEHub.Investors.ColDrawdown>最大回撤</VTEHub.Investors.ColDrawdown>
+  <VTEHub.Investors.ColTrades>成交</VTEHub.Investors.ColTrades>
+  <VTEHub.Investors.ColCash>现金占比</VTEHub.Investors.ColCash>
+  <VTEHub.Investors.ColStatus>状态</VTEHub.Investors.ColStatus>
+  <VTEHub.Investors.GroupSummary>{0}（{1} 个）  平均收益 {2} · 平均回撤 {3} · 合计成交 {4}</VTEHub.Investors.GroupSummary>
+  <VTEHub.Investors.RuleGroup>规则基准（对照，{0} 个）</VTEHub.Investors.RuleGroup>
+  <VTEHub.Investors.Fallback>规则降级</VTEHub.Investors.Fallback>
+  <VTEHub.Investors.Ready>模型正常</VTEHub.Investors.Ready>
+  <VTEHub.Investors.RuleStatus>规则策略</VTEHub.Investors.RuleStatus>
 </LanguageData>

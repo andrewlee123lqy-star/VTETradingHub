@@ -128,6 +128,7 @@ namespace VTEHub
         private string stockMessage;
         private int stockSubView;
         private Vector2 stockHoldingsScroll;
+        private Vector2 investorScroll;
 
         internal static void OpenStocks(Building_TradingTerminal terminal, Pawn negotiator)
         {
@@ -195,7 +196,8 @@ namespace VTEHub
                 "VTEHub.TabContracts".Translate(),
                 "VTEHub.TabBank".Translate(),
                 "VTEHub.TabModel".Translate(),
-                "VTEHub.TabMarket".Translate()
+                "VTEHub.TabMarket".Translate(),
+                "VTEHub.TabInvestors".Translate()
             };
 
             float tabX = 0f;
@@ -220,6 +222,7 @@ namespace VTEHub
             else if (tab == 4) DrawBankTab(content);
             else if (tab == 5) DrawModelTab(content);
             else if (tab == 6) DrawMarketTab(content);
+            else if (tab == 7) DrawInvestorsTab(content);
         }
 
         // VTE 的窗口内部全部用 0 开始的绝对坐标，不理会传入 Rect 的 x/y。
@@ -596,6 +599,174 @@ namespace VTEHub
             finally
             {
                 GUI.EndGroup();
+            }
+        }
+
+        // Stage-4 investor board: grouped by style, compact metrics only, so 30
+        // models do not flood the player's accounting view with raw trade logs.
+        private void DrawInvestorsTab(Rect rect)
+        {
+            GUI.BeginGroup(rect);
+            try
+            {
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.WordWrap = true;
+                GUI.color = Color.white;
+                AIInvestorComponent investors = Current.Game.GetComponent<AIInvestorComponent>();
+                if (investors == null)
+                {
+                    Widgets.Label(new Rect(0f, 0f, rect.width, 28f), "VTEHub.Investors.NoData".Translate());
+                    return;
+                }
+                List<AIInvestorAccount> accounts = investors.Accounts;
+                List<AIInvestorAccount> modelAccounts = accounts.Where(a => a != null && !string.IsNullOrEmpty(a.ModelId)).ToList();
+                List<AIInvestorAccount> ruleAccounts = accounts.Where(a => a != null && string.IsNullOrEmpty(a.ModelId) && a.StrategyId == "rule-value").ToList();
+                float top = 0f;
+                Widgets.Label(new Rect(0f, top, rect.width, 28f),
+                    "VTEHub.Investors.Title".Translate(modelAccounts.Count, NeuralNetModelLoader.Styles.Count, ruleAccounts.Count));
+                top += 28f;
+                Widgets.Label(new Rect(0f, top, rect.width, 22f),
+                    "VTEHub.Investors.Summary".Translate(
+                        investors.LastSettledDay < 0 ? "-" : investors.LastSettledDay.ToString(),
+                        VTEHubMod.NeuralInvestorsEnabled ? "ON" : "OFF"));
+                top += 24f;
+                if (!VTEHubMod.NeuralInvestorsEnabled)
+                {
+                    GUI.color = new Color(0.95f, 0.72f, 0.35f);
+                    Widgets.Label(new Rect(0f, top, rect.width, 22f), "VTEHub.Investors.Disabled".Translate());
+                    GUI.color = Color.white;
+                    top += 24f;
+                }
+                if (VTEHubMod.NeuralInvestorsEnabled && NeuralNetModelLoader.Models.Count == 0)
+                {
+                    GUI.color = new Color(0.95f, 0.55f, 0.45f);
+                    Widgets.Label(new Rect(0f, top, rect.width, 22f), "VTEHub.Investors.NoModels".Translate());
+                    GUI.color = Color.white;
+                    top += 24f;
+                }
+                Widgets.Label(new Rect(0f, top, rect.width, 20f), "VTEHub.Investors.Hint".Translate());
+                top += 26f;
+                if (modelAccounts.Count == 0 && ruleAccounts.Count == 0)
+                {
+                    Widgets.Label(new Rect(0f, top, rect.width, 28f), "VTEHub.Investors.NoData".Translate());
+                    return;
+                }
+
+                List<NeuralStyleInfo> groups = new List<NeuralStyleInfo>(NeuralNetModelLoader.Styles);
+                foreach (AIInvestorAccount account in modelAccounts)
+                {
+                    if (groups.Any(g => g.StyleId == account.StyleId)) continue;
+                    groups.Add(new NeuralStyleInfo { StyleId = account.StyleId, StyleLabel = account.StyleLabel, ModelCount = 0 });
+                }
+                float rowHeight = 24f;
+                float totalHeight = 8f;
+                foreach (NeuralStyleInfo group in groups)
+                {
+                    int count = modelAccounts.Count(a => a.StyleId == group.StyleId);
+                    if (count > 0) totalHeight += rowHeight * (count + 1);
+                }
+                if (ruleAccounts.Count > 0) totalHeight += rowHeight * (ruleAccounts.Count + 1);
+
+                Widgets.Label(new Rect(8f, top, 250f, 20f), "VTEHub.Investors.ColName".Translate());
+                Widgets.Label(new Rect(270f, top, 110f, 20f), "VTEHub.Investors.ColEquity".Translate());
+                Widgets.Label(new Rect(390f, top, 90f, 20f), "VTEHub.Investors.ColReturn".Translate());
+                Widgets.Label(new Rect(490f, top, 100f, 20f), "VTEHub.Investors.ColDrawdown".Translate());
+                Widgets.Label(new Rect(600f, top, 70f, 20f), "VTEHub.Investors.ColTrades".Translate());
+                Widgets.Label(new Rect(680f, top, 90f, 20f), "VTEHub.Investors.ColCash".Translate());
+                Widgets.Label(new Rect(780f, top, 160f, 20f), "VTEHub.Investors.ColStatus".Translate());
+                top += 24f;
+                Rect view = new Rect(0f, top, rect.width - 18f, Mathf.Max(80f, rect.height - top - 4f));
+                Rect content = new Rect(0f, 0f, view.width - 18f, Mathf.Max(totalHeight, view.height));
+                Widgets.BeginScrollView(view, ref investorScroll, content);
+                float y = 4f;
+                foreach (NeuralStyleInfo group in groups)
+                {
+                    List<AIInvestorAccount> list = modelAccounts.Where(a => a.StyleId == group.StyleId)
+                        .OrderByDescending(a => a.Equity).ThenBy(a => a.Name, StringComparer.Ordinal).ToList();
+                    if (list.Count == 0) continue;
+                    double avgReturn = list.Average(a => a.Equity / AIInvestorAccount.StartingCash - 1d);
+                    double avgDrawdown = list.Average(a => a.MaxDrawdown);
+                    int totalTrades = list.Sum(a => a.TradeCount);
+                    Widgets.DrawBoxSolid(new Rect(0f, y, content.width, rowHeight - 2f), new Color(1f, 1f, 1f, 0.07f));
+                    GUI.color = new Color(0.96f, 0.84f, 0.48f);
+                    Widgets.Label(new Rect(8f, y, content.width - 16f, rowHeight),
+                        "VTEHub.Investors.GroupSummary".Translate(
+                            string.IsNullOrEmpty(group.StyleLabel) ? group.StyleId : group.StyleLabel,
+                            list.Count.ToString(),
+                            (avgReturn * 100d).ToString("+0.0;-0.0;0.0") + "%",
+                            (avgDrawdown * 100d).ToString("0.0") + "%",
+                            totalTrades.ToString()));
+                    GUI.color = Color.white;
+                    y += rowHeight;
+                    foreach (AIInvestorAccount account in list)
+                    {
+                        NeuralModelInfo info = NeuralNetModelLoader.Find(account.ModelId);
+                        bool fallback = info == null || !info.Valid;
+                        bool recommended = !string.IsNullOrEmpty(NeuralNetModelLoader.RecommendedModelId)
+                            && NeuralNetModelLoader.RecommendedModelId == account.ModelId;
+                        DrawInvestorRow(account, y, recommended, fallback, rowHeight);
+                        y += rowHeight;
+                    }
+                }
+                if (ruleAccounts.Count > 0)
+                {
+                    Widgets.DrawBoxSolid(new Rect(0f, y, content.width, rowHeight - 2f), new Color(1f, 1f, 1f, 0.07f));
+                    GUI.color = new Color(0.72f, 0.80f, 0.90f);
+                    Widgets.Label(new Rect(8f, y, content.width - 16f, rowHeight), "VTEHub.Investors.RuleGroup".Translate(ruleAccounts.Count.ToString()));
+                    GUI.color = Color.white;
+                    y += rowHeight;
+                    foreach (AIInvestorAccount account in ruleAccounts.OrderByDescending(a => a.Equity).ThenBy(a => a.InvestorId, StringComparer.Ordinal))
+                    {
+                        DrawInvestorRow(account, y, false, false, rowHeight);
+                        y += rowHeight;
+                    }
+                }
+                Widgets.EndScrollView();
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                GUI.EndGroup();
+            }
+        }
+
+        private static void DrawInvestorRow(AIInvestorAccount account, float y, bool recommended, bool fallback, float rowHeight)
+        {
+            double equity = account.Equity;
+            double ret = equity / AIInvestorAccount.StartingCash - 1d;
+            double cashRatio = equity > 0d ? account.Cash / equity : 0d;
+            string name = (recommended ? "★ " : "") + (string.IsNullOrEmpty(account.Name) ? account.InvestorId : account.Name);
+            float x = 8f;
+            if (!string.IsNullOrEmpty(account.ModelId))
+            {
+                Widgets.Label(new Rect(x, y, 250f, rowHeight), name);
+                Widgets.Label(new Rect(270f, y, 110f, rowHeight), ((float)equity).ToStringMoney());
+                GUI.color = ret >= 0d ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
+                Widgets.Label(new Rect(390f, y, 90f, rowHeight), (ret * 100d).ToString("+0.0;-0.0;0.0") + "%");
+                GUI.color = new Color(0.95f, 0.72f, 0.35f);
+                Widgets.Label(new Rect(490f, y, 100f, rowHeight), (account.MaxDrawdown * 100d).ToString("0.0") + "%");
+                GUI.color = Color.white;
+                Widgets.Label(new Rect(600f, y, 70f, rowHeight), account.TradeCount.ToString());
+                Widgets.Label(new Rect(680f, y, 90f, rowHeight), (cashRatio * 100d).ToString("0.0") + "%");
+                GUI.color = fallback ? new Color(0.95f, 0.55f, 0.45f) : new Color(0.55f, 0.85f, 0.55f);
+                Widgets.Label(new Rect(780f, y, 160f, rowHeight), fallback ? "VTEHub.Investors.Fallback".Translate() : "VTEHub.Investors.Ready".Translate());
+                GUI.color = Color.white;
+            }
+            else
+            {
+                Widgets.Label(new Rect(x, y, 250f, rowHeight), name);
+                Widgets.Label(new Rect(270f, y, 110f, rowHeight), ((float)equity).ToStringMoney());
+                GUI.color = ret >= 0d ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
+                Widgets.Label(new Rect(390f, y, 90f, rowHeight), (ret * 100d).ToString("+0.0;-0.0;0.0") + "%");
+                GUI.color = new Color(0.95f, 0.72f, 0.35f);
+                Widgets.Label(new Rect(490f, y, 100f, rowHeight), (account.MaxDrawdown * 100d).ToString("0.0") + "%");
+                GUI.color = Color.white;
+                Widgets.Label(new Rect(600f, y, 70f, rowHeight), account.TradeCount.ToString());
+                Widgets.Label(new Rect(680f, y, 90f, rowHeight), (cashRatio * 100d).ToString("0.0") + "%");
+                GUI.color = new Color(0.72f, 0.80f, 0.90f);
+                Widgets.Label(new Rect(780f, y, 160f, rowHeight), "VTEHub.Investors.RuleStatus".Translate());
+                GUI.color = Color.white;
             }
         }
 

@@ -135,4 +135,25 @@
   <VTEHub.Industry.Listing>Pilot · {0}</VTEHub.Industry.Listing>
   <VTEHub.Industry.Stockout>Out of stock</VTEHub.Industry.Stockout>
   <VTEHub.Industry.Limited>Above stock</VTEHub.Industry.Limited>
+  <VTEHub.Settings.EnableNeuralInvestors>Enable 30 neural AI investors (5 style groups)</VTEHub.Settings.EnableNeuralInvestors>
+  <VTEHub.Settings.NeuralInvestorsHint>Each model gets an independent 20,000-silver account; they trade beside the 3 rule baselines and are grouped by style.</VTEHub.Settings.NeuralInvestorsHint>
+  <VTEHub.TabInvestors>AI Investors</VTEHub.TabInvestors>
+  <VTEHub.Investors.NoData>No AI investor accounts yet.</VTEHub.Investors.NoData>
+  <VTEHub.Investors.Title>AI Investors · {0} models / {1} style groups / {2} rule baselines</VTEHub.Investors.Title>
+  <VTEHub.Investors.Summary>Last settlement day: {0} · Neural switch: {1}</VTEHub.Investors.Summary>
+  <VTEHub.Investors.Disabled>Neural investors are disabled in settings; existing model accounts are paused.</VTEHub.Investors.Disabled>
+  <VTEHub.Investors.NoModels>Models/manifest.json was not found or is empty; only rule baselines are running.</VTEHub.Investors.NoModels>
+  <VTEHub.Investors.Hint>Group averages first; scroll for all 30 models. ★ marks the validation-selected recommended model.</VTEHub.Investors.Hint>
+  <VTEHub.Investors.ColName>Model / Investor</VTEHub.Investors.ColName>
+  <VTEHub.Investors.ColEquity>Equity</VTEHub.Investors.ColEquity>
+  <VTEHub.Investors.ColReturn>Return</VTEHub.Investors.ColReturn>
+  <VTEHub.Investors.ColDrawdown>Max DD</VTEHub.Investors.ColDrawdown>
+  <VTEHub.Investors.ColTrades>Trades</VTEHub.Investors.ColTrades>
+  <VTEHub.Investors.ColCash>Cash %</VTEHub.Investors.ColCash>
+  <VTEHub.Investors.ColStatus>Status</VTEHub.Investors.ColStatus>
+  <VTEHub.Investors.GroupSummary>{0} ({1})  avg return {2} · avg DD {3} · trades {4}</VTEHub.Investors.GroupSummary>
+  <VTEHub.Investors.RuleGroup>Rule baselines (control, {0})</VTEHub.Investors.RuleGroup>
+  <VTEHub.Investors.Fallback>Rule fallback</VTEHub.Investors.Fallback>
+  <VTEHub.Investors.Ready>Model OK</VTEHub.Investors.Ready>
+  <VTEHub.Investors.RuleStatus>Rule strategy</VTEHub.Investors.RuleStatus>
 </LanguageData>
