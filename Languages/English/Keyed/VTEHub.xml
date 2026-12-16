@@ -58,15 +58,15 @@
   <VTEHub.Market.ViewBuy>Buy Goods</VTEHub.Market.ViewBuy>
   <VTEHub.Market.ViewSell>Sell / Listings</VTEHub.Market.ViewSell>
   <VTEHub.Market.SellInventory>Your Inventory</VTEHub.Market.SellInventory>
-  <VTEHub.Market.SellSelected>{0} · Stock {1}</VTEHub.Market.SellSelected>
+  <VTEHub.Market.SellSelected>{0} · Stock {1} · Listed {2} · Listable {3}</VTEHub.Market.SellSelected>
   <VTEHub.Market.SellMarketPrice>Market price {0} silver each</VTEHub.Market.SellMarketPrice>
   <VTEHub.Market.SellButton>List for Sale</VTEHub.Market.SellButton>
-  <VTEHub.Market.SellConfirm>Listed: {0} x{1} at {2}; estimated daily buyer chance {3}%.</VTEHub.Market.SellConfirm>
+  <VTEHub.Market.SellConfirm>Listed: {0} x{1} at {2} (inventory not deducted); estimated daily buyer chance {3}%.</VTEHub.Market.SellConfirm>
   <VTEHub.Market.SellInvalid>Check the product, quantity and price.</VTEHub.Market.SellInvalid>
-  <VTEHub.Market.SellInsufficient>Not enough inventory ({0} available).</VTEHub.Market.SellInsufficient>
-  <VTEHub.Market.SellCanceled>Listing canceled; {0} unit(s) returning by drop pod.</VTEHub.Market.SellCanceled>
+  <VTEHub.Market.SellInsufficient>Not enough listable quantity ({0} available to list).</VTEHub.Market.SellInsufficient>
+  <VTEHub.Market.SellCanceled>Listing canceled; {0} listed unit(s) released. Inventory unchanged.</VTEHub.Market.SellCanceled>
   <VTEHub.Market.SellNoMap>No player home map is available to handle the listing.</VTEHub.Market.SellNoMap>
-  <VTEHub.Market.SellHint>Goods are escrowed when listed; each listing rolls a buyer once per day; unsold goods return by drop pod when canceled.</VTEHub.Market.SellHint>
+  <VTEHub.Market.SellHint>Listings only record quantity; inventory is not deducted. Each listing rolls a buyer once per day. After a sale, a freight transport ship arrives, loads the goods, launches, and only then are proceeds credited. Canceling only releases listed quantity.</VTEHub.Market.SellHint>
   <VTEHub.Market.SellPayoutHint>Sale proceeds go to the bank selected when the listing was created.</VTEHub.Market.SellPayoutHint>
   <VTEHub.Market.PriceRelative>vs market {0} ({1})</VTEHub.Market.PriceRelative>
   <VTEHub.Market.PriceLow>below market</VTEHub.Market.PriceLow>
@@ -83,4 +83,15 @@
   <VTEHub.Market.NoInventoryToSell>No standard stackable goods in colony inventory (excludes gear, quality and unique items).</VTEHub.Market.NoInventoryToSell>
   <VTEHub.Market.SilverUnit>silver</VTEHub.Market.SilverUnit>
   <VTEHub.Market.SellPricePrecision>Decimal prices are supported and normalized to market precision (&lt;1: 2 decimals, 1-10: 1 decimal, >=10: integer); sale totals round up to whole silver.</VTEHub.Market.SellPricePrecision>
+  <VTEHub.Market.SellCancelPending>This listing has a freight pickup in progress ({0} units). Wait for the ship to launch before canceling.</VTEHub.Market.SellCancelPending>
+  <VTEHub.Market.SellNoListable>All current stock is already listed; cancel a listing or wait for pickup to list more.</VTEHub.Market.SellNoListable>
+  <VTEHub.Market.FreightPendingShort>Pickup {0}</VTEHub.Market.FreightPendingShort>
+  <VTEHub.Market.FreightDispatched>Buyer ordered {0} x{1} at {2}; a freight transport ship is on its way. Payment is credited after loading and launch.</VTEHub.Market.FreightDispatched>
+  <VTEHub.Market.FreightCompleted>Freight transport departed with {0} x{1}; {2} credited to {3}.</VTEHub.Market.FreightCompleted>
+  <VTEHub.Market.FreightPartial>Freight transport departed with {0} x{1} (ordered {2}); {3} credited to {4}. The shortfall was released back to the listing.</VTEHub.Market.FreightPartial>
+  <VTEHub.Market.FreightShortage>Not enough inventory when the freight ship arrived; could not pick up {0} (expected {1}). Buyer canceled and the listing quantity was released.</VTEHub.Market.FreightShortage>
+  <VTEHub.Market.FreightNoBank>Payout bank unavailable or unable to accept payment; freight ship left empty: {0} x{1}. Listing quantity released.</VTEHub.Market.FreightNoBank>
+  <VTEHub.Market.FreightLost>Freight transport was lost before arrival; buyer canceled: {0} x{1}. Listing quantity released.</VTEHub.Market.FreightLost>
+  <VTEHub.Market.FreightUnavailable>The freight company could not dispatch a transport ship; buyer canceled: {0} x{1}.</VTEHub.Market.FreightUnavailable>
+  <VTEHub.Market.FreightLaunchFailed>Freight transport failed to launch; goods returned; buyer canceled: {0} x{1}.</VTEHub.Market.FreightLaunchFailed>
 </LanguageData>

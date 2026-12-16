@@ -76,6 +76,7 @@ namespace VTEHub
         public int Id;
         public ThingDef Product;
         public int Quantity;
+        public int PendingQuantity;
         public int ListedQuantity;
         public float UnitPrice;
         public int CreatedDay;
@@ -89,6 +90,7 @@ namespace VTEHub
             Scribe_Values.Look(ref Id, "id", 0);
             Scribe_Defs.Look(ref Product, "product");
             Scribe_Values.Look(ref Quantity, "quantity", 0);
+            Scribe_Values.Look(ref PendingQuantity, "pendingQuantity", 0);
             Scribe_Values.Look(ref ListedQuantity, "listedQuantity", 0);
             Scribe_Values.Look(ref UnitPrice, "unitPrice", 0f);
             Scribe_Values.Look(ref CreatedDay, "createdDay", 0);
@@ -96,6 +98,42 @@ namespace VTEHub
             Scribe_Values.Look(ref PayoutBankName, "payoutBankName");
             Scribe_Values.Look(ref TotalSold, "totalSold", 0);
             Scribe_Values.Look(ref TotalRevenue, "totalRevenue", 0);
+        }
+    }
+
+    // 买家已下单、货运运输船正在取货/装船途中的一笔挂单成交。
+    // 商品在装船前仍留在殖民地库存里；装船并发射后才扣库存、记账、入银行。
+    public sealed class PlayerFreight : IExposable
+    {
+        public int Id;
+        public int ListingId;
+        public ThingDef Product;
+        public int Quantity;
+        public float UnitPrice;
+        public float MarketPrice;
+        public float PriceRatio;
+        public int PayoutBankFactionId = -1;
+        public string PayoutBankName;
+        public int CreatedDay;
+        public int DispatchedTick;
+        public int ShipLoadId = -1;
+        public TransportShip Ship;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref Id, "id", 0);
+            Scribe_Values.Look(ref ListingId, "listingId", 0);
+            Scribe_Defs.Look(ref Product, "product");
+            Scribe_Values.Look(ref Quantity, "quantity", 0);
+            Scribe_Values.Look(ref UnitPrice, "unitPrice", 0f);
+            Scribe_Values.Look(ref MarketPrice, "marketPrice", 0f);
+            Scribe_Values.Look(ref PriceRatio, "priceRatio", 0f);
+            Scribe_Values.Look(ref PayoutBankFactionId, "payoutBankFactionId", -1);
+            Scribe_Values.Look(ref PayoutBankName, "payoutBankName");
+            Scribe_Values.Look(ref CreatedDay, "createdDay", 0);
+            Scribe_Values.Look(ref DispatchedTick, "dispatchedTick", 0);
+            Scribe_Values.Look(ref ShipLoadId, "shipLoadId", -1);
+            Scribe_References.Look(ref Ship, "ship");
         }
     }
 
@@ -127,6 +165,8 @@ namespace VTEHub
     {
         public ThingDef Product;
         public int Count;
+        public int Listed;
+        public int Listable;
         public float MarketPrice;
     }
 
@@ -141,9 +181,13 @@ namespace VTEHub
         public List<MarketListing> listings = new List<MarketListing>();
         public List<MarketOrder> orders = new List<MarketOrder>();
         public List<PlayerListing> playerListings = new List<PlayerListing>();
+        public List<PlayerFreight> playerFreights = new List<PlayerFreight>();
         public List<PlayerSale> playerSales = new List<PlayerSale>();
         public int lastPlayerBuyerDay = -1;
         public int nextPlayerListingId = 1;
+        public int nextPlayerFreightId = 1;
+        public int freightSystemVersion = 2;
+        private bool needLegacyEscrowMigration;
 
         public MarketplaceComponent()
         {
@@ -165,23 +209,36 @@ namespace VTEHub
             Scribe_Collections.Look(ref listings, "vteHubMarketListings", LookMode.Deep);
             Scribe_Collections.Look(ref orders, "vteHubMarketOrders", LookMode.Deep);
             Scribe_Collections.Look(ref playerListings, "vteHubPlayerListings", LookMode.Deep);
+            Scribe_Collections.Look(ref playerFreights, "vteHubPlayerFreights", LookMode.Deep);
             Scribe_Collections.Look(ref playerSales, "vteHubPlayerSales", LookMode.Deep);
             Scribe_Values.Look(ref lastPlayerBuyerDay, "vteHubLastPlayerBuyerDay", -1);
             Scribe_Values.Look(ref nextPlayerListingId, "vteHubNextPlayerListingId", 1);
+            Scribe_Values.Look(ref nextPlayerFreightId, "vteHubNextPlayerFreightId", 1);
+            Scribe_Values.Look(ref freightSystemVersion, "vteHubFreightSystemVersion", 0);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 if (listings == null) listings = new List<MarketListing>();
                 if (orders == null) orders = new List<MarketOrder>();
                 if (playerListings == null) playerListings = new List<PlayerListing>();
+                if (playerFreights == null) playerFreights = new List<PlayerFreight>();
                 if (playerSales == null) playerSales = new List<PlayerSale>();
                 listings.RemoveAll(x => x == null || x.thing == null);
                 orders.RemoveAll(x => x == null || (!x.IsPilot && x.thing == null));
                 playerListings.RemoveAll(x => x == null || x.Product == null || x.Quantity <= 0);
+                playerFreights.RemoveAll(x => x == null || x.Product == null || x.Quantity <= 0);
                 playerSales.RemoveAll(x => x == null || x.Product == null);
                 if (playerSales.Count > 50) playerSales.RemoveRange(0, playerSales.Count - 50);
                 if (nextPlayerListingId < 1) nextPlayerListingId = 1;
+                if (nextPlayerFreightId < 1) nextPlayerFreightId = 1;
                 foreach (PlayerListing listing in playerListings)
+                {
                     if (listing.Id >= nextPlayerListingId) nextPlayerListingId = listing.Id + 1;
+                    listing.PendingQuantity = Mathf.Clamp(listing.PendingQuantity, 0, listing.Quantity);
+                }
+                foreach (PlayerFreight freight in playerFreights)
+                    if (freight.Id >= nextPlayerFreightId) nextPlayerFreightId = freight.Id + 1;
+                // 2.1.x 的旧挂单已把商品移入托管；升级到运输船机制时把托管商品放回地图。
+                if (freightSystemVersion < 2) needLegacyEscrowMigration = true;
                 for (int i = 0; i < orders.Count; i++)
                 {
                     MarketOrder order = orders[i];
@@ -199,6 +256,7 @@ namespace VTEHub
             int ticks = Find.TickManager.TicksGame;
             int day = ticks / GenDate.TicksPerDay;
             UpdateLogistics(day);
+            if (needLegacyEscrowMigration) MigrateLegacyEscrowOnce();
 
             if (ticks % 250 != 0) return;
             if (day > lastPlayerBuyerDay)
@@ -207,6 +265,8 @@ namespace VTEHub
                 try { EvaluatePlayerBuyers(day); }
                 catch (Exception ex) { Log.WarningOnce("[VTEHub] Player listing buyer evaluation failed: " + ex, 190337510); }
             }
+            try { ProcessPlayerFreights(day); }
+            catch (Exception ex) { Log.WarningOnce("[VTEHub] Player freight processing failed: " + ex, 190337511); }
             for (int i = orders.Count - 1; i >= 0; i--)
             {
                 MarketOrder order = orders[i];
@@ -518,6 +578,14 @@ namespace VTEHub
         public List<PlayerSellable> SellableInventory()
         {
             Dictionary<ThingDef, int> counts = new Dictionary<ThingDef, int>();
+            Dictionary<ThingDef, int> listed = new Dictionary<ThingDef, int>();
+            foreach (PlayerListing listing in playerListings)
+            {
+                if (listing == null || listing.Product == null || listing.Quantity <= 0) continue;
+                int sum;
+                listed.TryGetValue(listing.Product, out sum);
+                listed[listing.Product] = sum + listing.Quantity;
+            }
             foreach (Map map in Find.Maps)
             {
                 if (map == null || !map.IsPlayerHome) continue;
@@ -534,9 +602,34 @@ namespace VTEHub
             {
                 float price = WorldResourceLedger.PriceFor(pair.Key);
                 if (!WorldResourceLedger.PositiveFinite(price)) continue;
-                result.Add(new PlayerSellable { Product = pair.Key, Count = pair.Value, MarketPrice = price });
+                int sum;
+                listed.TryGetValue(pair.Key, out sum);
+                result.Add(new PlayerSellable
+                {
+                    Product = pair.Key, Count = pair.Value, Listed = sum,
+                    Listable = Mathf.Max(0, pair.Value - sum), MarketPrice = price
+                });
             }
             return result.OrderBy(x => x.Product.LabelCap.ToString(), StringComparer.Ordinal).ToList();
+        }
+
+        public int ListedQuantity(ThingDef product)
+        {
+            if (product == null) return 0;
+            int total = 0;
+            foreach (PlayerListing listing in playerListings)
+            {
+                if (listing != null && listing.Product == product && listing.Quantity > 0) total += listing.Quantity;
+            }
+            return total;
+        }
+
+        // 可挂数量 = 当前库存 - 已挂出但尚未成交/未释放的数量。
+        // 挂单本身不扣库存，所以这里只是防止同一批货被重复挂出。
+        public int ListableQuantity(ThingDef product)
+        {
+            if (product == null) return 0;
+            return Mathf.Max(0, CountPlayerItems(product) - ListedQuantity(product));
         }
 
         public int CountPlayerItems(ThingDef product)
@@ -554,9 +647,12 @@ namespace VTEHub
             return total;
         }
 
-        private int RemovePlayerItems(ThingDef product, int quantity)
+        // 装船：把地图库存里的商品实际移入运输船货舱。只有装船成功才计入 loaded。
+        private int LoadPlayerItemsToCargo(ThingDef product, int quantity, ThingOwner cargo)
         {
+            if (product == null || cargo == null || quantity <= 0) return 0;
             int need = quantity;
+            int loaded = 0;
             foreach (Map map in Find.Maps)
             {
                 if (map == null || !map.IsPlayerHome || need <= 0) continue;
@@ -565,19 +661,64 @@ namespace VTEHub
                     if (need <= 0) break;
                     if (!IsSellableThing(thing) || thing.def != product) continue;
                     int take = Math.Min(need, thing.stackCount);
-                    need -= take;
-                    if (take >= thing.stackCount)
+                    Thing part = thing.SplitOff(take);
+                    if (part == null) continue;
+                    bool added = false;
+                    try { added = cargo.TryAdd(part, true); }
+                    catch (Exception ex) { Log.Warning("[VTEHub] Could not load freight cargo: " + ex); }
+                    if (added)
                     {
-                        thing.Destroy(DestroyMode.Vanish);
+                        need -= take;
+                        loaded += take;
                     }
                     else
                     {
-                        Thing part = thing.SplitOff(take);
-                        part.Destroy(DestroyMode.Vanish);
+                        Map home = Find.AnyPlayerHomeMap ?? map;
+                        if (home != null) GenPlace.TryPlaceThing(part, DropCellFinder.TradeDropSpot(home), home, ThingPlaceMode.Near);
                     }
                 }
             }
-            return quantity - need;
+            return loaded;
+        }
+
+        private static void ReturnCargoToMap(TransportShip ship)
+        {
+            if (ship == null || ship.Disposed || ship.TransporterComp == null || ship.TransporterComp.innerContainer == null) return;
+            Map map = Find.AnyPlayerHomeMap;
+            if (map == null) return;
+            ThingOwner cargo = ship.TransporterComp.innerContainer;
+            foreach (Thing thing in cargo.ToList())
+            {
+                if (thing == null) continue;
+                cargo.Remove(thing);
+                GenPlace.TryPlaceThing(thing, DropCellFinder.TradeDropSpot(map), map, ThingPlaceMode.Near);
+            }
+        }
+
+        private static int PlaceGoodsOnMap(ThingDef product, int quantity, Map map)
+        {
+            if (product == null || quantity <= 0 || map == null) return 0;
+            int left = quantity;
+            int placed = 0;
+            int stackLimit = Mathf.Max(1, product.stackLimit);
+            IntVec3 cell = DropCellFinder.TradeDropSpot(map);
+            while (left > 0)
+            {
+                Thing thing = ThingMaker.MakeThing(product, null);
+                int stack = Mathf.Min(left, stackLimit);
+                thing.stackCount = stack;
+                if (GenPlace.TryPlaceThing(thing, cell, map, ThingPlaceMode.Near))
+                {
+                    left -= stack;
+                    placed += stack;
+                }
+                else
+                {
+                    Log.Warning("[VTEHub] Could not place returned goods on map: " + product.defName + " x" + left);
+                    break;
+                }
+            }
+            return placed;
         }
 
         public bool CreatePlayerListing(ThingDef product, int quantity, float unitPrice, Bank payoutBank, int day, out string message)
@@ -586,16 +727,10 @@ namespace VTEHub
             unitPrice = NormalizePlayerPrice(unitPrice);
             if (product == null || quantity <= 0 || quantity > 9999 || unitPrice < 0.01f || unitPrice > 999999f
                 || payoutBank == null || !WorldResourceLedger.IsStandardProduct(product)) return false;
-            int available = CountPlayerItems(product);
-            if (available < quantity)
+            int listable = ListableQuantity(product);
+            if (listable < quantity)
             {
-                message = "VTEHub.Market.SellInsufficient".Translate(available.ToString());
-                return false;
-            }
-            int removed = RemovePlayerItems(product, quantity);
-            if (removed != quantity)
-            {
-                message = "VTEHub.Market.SellInsufficient".Translate((available - removed).ToString());
+                message = "VTEHub.Market.SellInsufficient".Translate(listable.ToString());
                 return false;
             }
             PlayerListing listing = new PlayerListing
@@ -603,6 +738,7 @@ namespace VTEHub
                 Id = nextPlayerListingId++,
                 Product = product,
                 Quantity = quantity,
+                PendingQuantity = 0,
                 ListedQuantity = quantity,
                 UnitPrice = unitPrice,
                 CreatedDay = day,
@@ -621,30 +757,13 @@ namespace VTEHub
         {
             message = "VTEHub.Market.SellInvalid".Translate();
             if (listing == null || !playerListings.Contains(listing)) return false;
-            Map map = Find.AnyPlayerHomeMap;
-            if (map == null)
+            if (listing.PendingQuantity > 0)
             {
-                message = "VTEHub.Market.SellNoMap".Translate();
+                message = "VTEHub.Market.SellCancelPending".Translate(listing.PendingQuantity.ToString());
                 return false;
             }
-            int remaining = listing.Quantity;
-            if (remaining > 0 && listing.Product != null)
-            {
-                List<Thing> returns = new List<Thing>();
-                int left = remaining;
-                int stackLimit = Mathf.Max(1, listing.Product.stackLimit);
-                while (left > 0)
-                {
-                    Thing thing = ThingMaker.MakeThing(listing.Product, null);
-                    int stack = Mathf.Min(left, stackLimit);
-                    thing.stackCount = stack;
-                    returns.Add(thing);
-                    left -= stack;
-                }
-                DropPodUtility.DropThingsNear(DropCellFinder.TradeDropSpot(map), map, returns, 110, false, false, false, false, false, null);
-            }
             playerListings.Remove(listing);
-            message = "VTEHub.Market.SellCanceled".Translate(remaining.ToString());
+            message = "VTEHub.Market.SellCanceled".Translate(listing.Quantity.ToString());
             return true;
         }
 
@@ -666,9 +785,8 @@ namespace VTEHub
         private void EvaluatePlayerBuyers(int day)
         {
             if (playerListings == null || playerListings.Count == 0) return;
-            int soldListings = 0;
-            int totalUnits = 0;
-            int totalRevenue = 0;
+            Map map = Find.AnyPlayerHomeMap;
+            if (map == null) return;
             for (int i = playerListings.Count - 1; i >= 0; i--)
             {
                 PlayerListing listing = playerListings[i];
@@ -679,40 +797,284 @@ namespace VTEHub
                 }
                 // A listing created today is first evaluated on the next day.
                 if (listing.CreatedDay >= day) continue;
+                // 已成交、正在等运输船取货的挂单不再参与当天判定。
+                if (listing.PendingQuantity > 0) continue;
+                int available = CountPlayerItems(listing.Product);
+                if (available <= 0) continue;
                 float market = NormalizePlayerPrice(WorldResourceLedger.PriceFor(listing.Product));
                 if (!WorldResourceLedger.PositiveFinite(market)) continue;
                 float priceRatio = listing.UnitPrice / market;
                 System.Random rng = new System.Random(unchecked((int)Fnv(WorldSeed() + "|player-buyer|" + listing.Id + "|" + day)));
                 if (rng.NextDouble() >= BuyerAppearanceChance(priceRatio)) continue;
                 int demand = rng.Next(1, PlayerBuyerMaxDemand(market) + 1);
-                int qty = Mathf.Clamp(Mathf.RoundToInt(demand * PlayerBuyerQuantityFactor(priceRatio)), 1, listing.Quantity);
-                // 与供应商购买一致：成交总额向上取整到整银（银行余额为整数银）。
-                long total = (long)Math.Ceiling((double)listing.UnitPrice * qty);
-                Bank bank = FindBank(listing.PayoutBankFactionId);
-                if (bank == null || total <= 0 || bank.DepositAmount > int.MaxValue - total) continue;
-                bank.DepositAmount += (int)total;
-                listing.Quantity -= qty;
-                listing.TotalSold += qty;
-                listing.TotalRevenue += (int)total;
-                playerSales.Add(new PlayerSale
+                int maxQty = Mathf.Min(listing.Quantity, available);
+                int qty = Mathf.Clamp(Mathf.RoundToInt(demand * PlayerBuyerQuantityFactor(priceRatio)), 1, Mathf.Max(1, maxQty));
+                if (qty <= 0 || qty > maxQty) continue;
+                string dispatchMessage;
+                if (DispatchPlayerFreight(listing, qty, market, priceRatio, map, day, out dispatchMessage))
                 {
-                    Day = day, Product = listing.Product, Quantity = qty, UnitPrice = listing.UnitPrice,
-                    Total = (int)total, MarketPrice = market, PriceRatio = priceRatio, BankName = bank.Name
-                });
-                soldListings++;
-                totalUnits += qty;
-                totalRevenue += (int)total;
-                if (listing.Quantity <= 0) playerListings.RemoveAt(i);
+                    listing.PendingQuantity += qty;
+                    Messages.Message(dispatchMessage, MessageTypeDefOf.PositiveEvent);
+                    Log.Message("[VTEHub] Player buyer found: listing=" + listing.Id + " " + listing.Product.defName + " x" + qty
+                                + " @ " + FormatPlayerPrice(listing.UnitPrice) + "; freight transport ship dispatched.");
+                }
+                else
+                {
+                    Messages.Message(dispatchMessage, MessageTypeDefOf.NegativeEvent);
+                    Log.Warning("[VTEHub] Player buyer could not dispatch freight: " + dispatchMessage);
+                }
             }
-            if (playerSales.Count > 50) playerSales.RemoveRange(0, playerSales.Count - 50);
-            if (soldListings > 0)
+        }
+
+        private static Faction FindCarrierFaction()
+        {
+            try
             {
-                Messages.Message("VTEHub.Market.PlayerSoldSummary".Translate(
-                    soldListings.ToString(), totalUnits.ToString(), totalRevenue.ToStringMoney()),
-                    MessageTypeDefOf.PositiveEvent);
-                Log.Message("[VTEHub] Player listings sold: " + soldListings + " listing(s), "
-                            + totalUnits + " unit(s), +" + totalRevenue + " silver.");
+                Faction player = Faction.OfPlayer;
+                return Find.FactionManager.AllFactions
+                    .Where(f => f != null && !f.IsPlayer && !f.HostileTo(player) && f.def != null
+                                && f.def.humanlikeFaction && f.def.techLevel >= TechLevel.Industrial)
+                    .OrderByDescending(f => f.def.techLevel)
+                    .FirstOrDefault();
             }
+            catch { return null; }
+        }
+
+        // 买家出现 → 派一艘原版运输船（Ship_Shuttle / TransportShip）来殖民地取货。
+        // 此时商品仍在库存里；装船发射后才扣库存、记账。
+        private bool DispatchPlayerFreight(PlayerListing listing, int quantity, float market, float priceRatio, Map map, int day, out string message)
+        {
+            message = "VTEHub.Market.FreightUnavailable".Translate(listing.Product.LabelCap.ToString(), quantity.ToString());
+            TransportShipDef shipDef = DefDatabase<TransportShipDef>.GetNamedSilentFail("Ship_Shuttle");
+            ThingDef shuttleThingDef = DefDatabase<ThingDef>.GetNamedSilentFail("Shuttle");
+            if (shipDef == null || shuttleThingDef == null || map == null) return false;
+            TransportShip ship = null;
+            try
+            {
+                Thing shipThing = ThingMaker.MakeThing(shuttleThingDef, null);
+                Faction carrier = FindCarrierFaction();
+                if (carrier != null) shipThing.SetFaction(carrier);
+                CompShuttle shuttleComp = shipThing.TryGetComp<CompShuttle>();
+                if (shuttleComp != null)
+                {
+                    shuttleComp.permitShuttle = false;
+                    shuttleComp.acceptColonists = false;
+                    shuttleComp.acceptChildren = false;
+                    shuttleComp.onlyAcceptColonists = false;
+                    shuttleComp.onlyAcceptHealthy = false;
+                    shuttleComp.requireAllColonistsOnMap = false;
+                    shuttleComp.requiredColonistCount = 0;
+                    shuttleComp.requiredPawns.Clear();
+                    shuttleComp.requiredItems.Clear();
+                }
+                ship = TransportShipMaker.MakeTransportShip(shipDef, null, shipThing);
+                ship.ArriveAt(IntVec3.Invalid, map.Parent);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[VTEHub] Could not dispatch freight transport ship: " + ex);
+                if (ship != null && !ship.Disposed)
+                {
+                    try { ship.Dispose(); } catch { }
+                }
+                return false;
+            }
+            PlayerFreight freight = new PlayerFreight
+            {
+                Id = nextPlayerFreightId++,
+                ListingId = listing.Id,
+                Product = listing.Product,
+                Quantity = quantity,
+                UnitPrice = listing.UnitPrice,
+                MarketPrice = market,
+                PriceRatio = priceRatio,
+                PayoutBankFactionId = listing.PayoutBankFactionId,
+                PayoutBankName = listing.PayoutBankName,
+                CreatedDay = day,
+                DispatchedTick = Find.TickManager.TicksGame,
+                ShipLoadId = ship.loadID,
+                Ship = ship
+            };
+            playerFreights.Add(freight);
+            message = "VTEHub.Market.FreightDispatched".Translate(listing.Product.LabelCap.ToString(), quantity.ToString(),
+                FormatPlayerPrice(listing.UnitPrice) + " " + "VTEHub.Market.SilverUnit".Translate());
+            return true;
+        }
+
+        private static TransportShip ResolveFreightShip(PlayerFreight freight)
+        {
+            if (freight == null) return null;
+            if (freight.Ship != null && !freight.Ship.Disposed) return freight.Ship;
+            if (freight.ShipLoadId < 0 || Find.TransportShipManager == null) return null;
+            TransportShip found = Find.TransportShipManager.AllTransportShips
+                .FirstOrDefault(s => s != null && s.loadID == freight.ShipLoadId);
+            if (found != null) freight.Ship = found;
+            return found;
+        }
+
+        private void ReleaseFreightPending(PlayerFreight freight)
+        {
+            if (freight == null) return;
+            PlayerListing listing = playerListings.FirstOrDefault(l => l != null && l.Id == freight.ListingId);
+            if (listing != null) listing.PendingQuantity = Mathf.Max(0, listing.PendingQuantity - freight.Quantity);
+        }
+
+        private static bool LaunchFreightShip(TransportShip ship)
+        {
+            if (ship == null || ship.Disposed) return false;
+            try
+            {
+                ship.ForceJob(ShipJobDefOf.FlyAway);
+                // FlyAway 成功启动后会把 shipThing 从地图上消失并生成离场 Skyfaller；
+                // 若船仍停留在地图上，说明起飞没有真正发生。
+                return !ship.ShipExistsAndIsSpawned;
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[VTEHub] Could not launch freight transport ship: " + ex);
+                return false;
+            }
+        }
+
+        private void ProcessPlayerFreights(int day)
+        {
+            if (playerFreights == null || playerFreights.Count == 0) return;
+            for (int i = playerFreights.Count - 1; i >= 0; i--)
+            {
+                PlayerFreight freight = playerFreights[i];
+                if (freight == null || freight.Product == null || freight.Quantity <= 0)
+                {
+                    ReleaseFreightPending(freight);
+                    playerFreights.RemoveAt(i);
+                    continue;
+                }
+                TransportShip ship = ResolveFreightShip(freight);
+                if (ship == null || ship.Disposed)
+                {
+                    ReleaseFreightPending(freight);
+                    playerFreights.RemoveAt(i);
+                    Messages.Message("VTEHub.Market.FreightLost".Translate(freight.Product.LabelCap.ToString(), freight.Quantity.ToString()),
+                        MessageTypeDefOf.NegativeEvent);
+                    Log.Warning("[VTEHub] Freight transport ship missing/disposed: listing=" + freight.ListingId + " "
+                                + freight.Product.defName + " x" + freight.Quantity);
+                    continue;
+                }
+                // 运输船降落后、装船前会停在地图等待（curJob 为空或 Wait 型任务）。
+                if (!ship.ShipExistsAndIsSpawned || !ship.Waiting) continue;
+                Log.Message("[VTEHub] Freight transport landed: listing=" + freight.ListingId + " shipLoadId=" + freight.ShipLoadId
+                            + " " + freight.Product.defName + " x" + freight.Quantity + "; loading cargo...");
+                try
+                {
+                    CompleteFreightPickup(freight, ship, day);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning("[VTEHub] Freight pickup failed: " + ex);
+                    ReturnCargoToMap(ship);
+                    ReleaseFreightPending(freight);
+                    try { LaunchFreightShip(ship); } catch { }
+                }
+                playerFreights.RemoveAt(i);
+            }
+        }
+
+        private void CompleteFreightPickup(PlayerFreight freight, TransportShip ship, int day)
+        {
+            PlayerListing listing = playerListings.FirstOrDefault(l => l != null && l.Id == freight.ListingId);
+            int available = CountPlayerItems(freight.Product);
+            int want = Mathf.Min(freight.Quantity, available);
+            Bank bank = FindBank(freight.PayoutBankFactionId);
+            string productName = freight.Product.LabelCap.ToString();
+            if (bank == null || want <= 0 || (long)Math.Ceiling((double)freight.UnitPrice * want) <= 0
+                || bank.DepositAmount > int.MaxValue - (long)Math.Ceiling((double)freight.UnitPrice * want))
+            {
+                ReleaseFreightPending(freight);
+                LaunchFreightShip(ship);
+                if (bank == null || want > 0)
+                    Messages.Message("VTEHub.Market.FreightNoBank".Translate(productName, freight.Quantity.ToString()), MessageTypeDefOf.NegativeEvent);
+                else
+                    Messages.Message("VTEHub.Market.FreightShortage".Translate(productName, freight.Quantity.ToString()), MessageTypeDefOf.NegativeEvent);
+                Log.Message("[VTEHub] Freight pickup aborted: listing=" + freight.ListingId + " " + freight.Product.defName
+                            + " want=" + want + "/" + freight.Quantity + " bank=" + (bank == null ? "<null>" : bank.Name));
+                return;
+            }
+            int loaded = LoadPlayerItemsToCargo(freight.Product, want, ship.TransporterComp.innerContainer);
+            if (loaded <= 0)
+            {
+                ReleaseFreightPending(freight);
+                LaunchFreightShip(ship);
+                Messages.Message("VTEHub.Market.FreightShortage".Translate(productName, freight.Quantity.ToString()), MessageTypeDefOf.NegativeEvent);
+                Log.Message("[VTEHub] Freight shortage at pickup: listing=" + freight.ListingId + " " + freight.Product.defName
+                            + " loaded=0/" + freight.Quantity);
+                return;
+            }
+            Log.Message("[VTEHub] Freight loaded: listing=" + freight.ListingId + " " + freight.Product.defName + " loaded=" + loaded
+                        + "/" + freight.Quantity + " cargoStacks=" + ship.TransporterComp.innerContainer.Count + "; launching...");
+            if (!LaunchFreightShip(ship))
+            {
+                ReturnCargoToMap(ship);
+                ReleaseFreightPending(freight);
+                Messages.Message("VTEHub.Market.FreightLaunchFailed".Translate(productName, freight.Quantity.ToString()), MessageTypeDefOf.NegativeEvent);
+                Log.Warning("[VTEHub] Freight launch failed; cargo returned: " + freight.Product.defName + " x" + loaded);
+                return;
+            }
+            int total = (int)Math.Ceiling((double)freight.UnitPrice * loaded);
+            if (listing != null)
+            {
+                listing.PendingQuantity = Mathf.Max(0, listing.PendingQuantity - freight.Quantity);
+                listing.Quantity = Mathf.Max(0, listing.Quantity - loaded);
+                if (listing.Quantity <= 0) playerListings.Remove(listing);
+            }
+            bank.DepositAmount += total;
+            if (listing != null)
+            {
+                listing.TotalSold += loaded;
+                listing.TotalRevenue += total;
+            }
+            playerSales.Add(new PlayerSale
+            {
+                Day = day, Product = freight.Product, Quantity = loaded, UnitPrice = freight.UnitPrice,
+                Total = total, MarketPrice = freight.MarketPrice, PriceRatio = freight.PriceRatio, BankName = bank.Name
+            });
+            if (playerSales.Count > 50) playerSales.RemoveRange(0, playerSales.Count - 50);
+            if (loaded == freight.Quantity)
+            {
+                Messages.Message("VTEHub.Market.FreightCompleted".Translate(productName, loaded.ToString(), total.ToStringMoney(), bank.Name),
+                    MessageTypeDefOf.PositiveEvent);
+                Log.Message("[VTEHub] Freight completed: listing=" + freight.ListingId + " " + productName + " x" + loaded + " total=" + total + " bank=" + bank.Name);
+            }
+            else
+            {
+                Messages.Message("VTEHub.Market.FreightPartial".Translate(productName, loaded.ToString(), freight.Quantity.ToString(),
+                    total.ToStringMoney(), bank.Name), MessageTypeDefOf.PositiveEvent);
+                Log.Message("[VTEHub] Freight partial: listing=" + freight.ListingId + " " + productName + " loaded=" + loaded + "/" + freight.Quantity + " total=" + total + " bank=" + bank.Name);
+            }
+        }
+
+        // 旧 2.1.x 存档的挂单商品在创建时已被移入托管；升级后第一次进入地图时放回库存，
+        // 之后按新规则（挂单只记数量、装船才扣库存）运行。
+        private void MigrateLegacyEscrowOnce()
+        {
+            if (playerListings == null)
+            {
+                freightSystemVersion = 2;
+                needLegacyEscrowMigration = false;
+                return;
+            }
+            Map map = Find.AnyPlayerHomeMap;
+            if (map == null) return;
+            int restored = 0;
+            int migrated = 0;
+            foreach (PlayerListing listing in playerListings)
+            {
+                if (listing == null || listing.Product == null || listing.Quantity <= 0) continue;
+                restored += PlaceGoodsOnMap(listing.Product, listing.Quantity, map);
+                migrated++;
+            }
+            freightSystemVersion = 2;
+            needLegacyEscrowMigration = false;
+            if (migrated > 0)
+                Log.Message("[VTEHub] Migrated legacy player listings: restored " + restored + " escrowed unit(s) to map for " + migrated + " listing(s).");
         }
 
         private static uint Fnv(string text)

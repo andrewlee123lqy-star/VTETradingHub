@@ -58,15 +58,15 @@
   <VTEHub.Market.ViewBuy>购买商品</VTEHub.Market.ViewBuy>
   <VTEHub.Market.ViewSell>出售 / 我的挂单</VTEHub.Market.ViewSell>
   <VTEHub.Market.SellInventory>库存商品</VTEHub.Market.SellInventory>
-  <VTEHub.Market.SellSelected>{0} · 库存 {1}</VTEHub.Market.SellSelected>
+  <VTEHub.Market.SellSelected>{0} · 库存 {1} · 已挂 {2} · 可挂 {3}</VTEHub.Market.SellSelected>
   <VTEHub.Market.SellMarketPrice>当前市价 {0} 银/件</VTEHub.Market.SellMarketPrice>
   <VTEHub.Market.SellButton>挂单出售</VTEHub.Market.SellButton>
-  <VTEHub.Market.SellConfirm>已挂单：{0} x{1}，单价 {2}，预计买家每日出现概率约 {3}%。</VTEHub.Market.SellConfirm>
+  <VTEHub.Market.SellConfirm>已挂单：{0} x{1}，单价 {2}（库存未扣减）；预计买家每日出现概率约 {3}%。</VTEHub.Market.SellConfirm>
   <VTEHub.Market.SellInvalid>请检查商品、数量和单价。</VTEHub.Market.SellInvalid>
-  <VTEHub.Market.SellInsufficient>库存不足（当前可售 {0} 件）。</VTEHub.Market.SellInsufficient>
-  <VTEHub.Market.SellCanceled>已取消挂单，剩余 {0} 件将空投返还。</VTEHub.Market.SellCanceled>
+  <VTEHub.Market.SellInsufficient>可挂数量不足（当前可挂 {0} 件）。</VTEHub.Market.SellInsufficient>
+  <VTEHub.Market.SellCanceled>已取消挂单；挂出的 {0} 件已释放，库存未变动。</VTEHub.Market.SellCanceled>
   <VTEHub.Market.SellNoMap>没有可用的玩家地图，无法处理挂单。</VTEHub.Market.SellNoMap>
-  <VTEHub.Market.SellHint>挂单时商品会从殖民地库存移出托管；每个挂单每天判定一次买家；取消挂单后剩余商品空投返还。</VTEHub.Market.SellHint>
+  <VTEHub.Market.SellHint>挂单只记录数量，不扣减库存；每个挂单每天判定一次买家；买家出现后货运运输船会来取货，装船并发射后货款入账；取消挂单只释放数量。</VTEHub.Market.SellHint>
   <VTEHub.Market.SellPayoutHint>成交款进入挂单时选定的收款银行。</VTEHub.Market.SellPayoutHint>
   <VTEHub.Market.PriceRelative>相对市价 {0}（{1}）</VTEHub.Market.PriceRelative>
   <VTEHub.Market.PriceLow>偏低</VTEHub.Market.PriceLow>
@@ -83,4 +83,15 @@
   <VTEHub.Market.NoInventoryToSell>殖民地库存中没有可出售的标准堆叠商品（需为普通可堆叠物品，不含装备/品质/独特物品）。</VTEHub.Market.NoInventoryToSell>
   <VTEHub.Market.SilverUnit>银</VTEHub.Market.SilverUnit>
   <VTEHub.Market.SellPricePrecision>定价支持小数，并按行情精度自动规范（&lt;1 保留 2 位小数、1~10 保留 1 位、≥10 取整）；成交总额按整银向上取整。</VTEHub.Market.SellPricePrecision>
+  <VTEHub.Market.SellCancelPending>该挂单有正在取货的运输船（{0} 件），请等装船发射后再取消。</VTEHub.Market.SellCancelPending>
+  <VTEHub.Market.SellNoListable>当前库存已全部挂出；取消挂单或等待买家取货后可再挂。</VTEHub.Market.SellNoListable>
+  <VTEHub.Market.FreightPendingShort>取货中 {0}</VTEHub.Market.FreightPendingShort>
+  <VTEHub.Market.FreightDispatched>买家已下单：{0} x{1}，单价 {2}；货运运输船正在赶来取货，装船发射后货款入账。</VTEHub.Market.FreightDispatched>
+  <VTEHub.Market.FreightCompleted>货运运输船已取走 {0} x{1}，货款 {2} 已存入 {3}。</VTEHub.Market.FreightCompleted>
+  <VTEHub.Market.FreightPartial>货运运输船已取走 {0} x{1}（买家订购 {2} 件），货款 {3} 已存入 {4}；不足部分已释放回挂单。</VTEHub.Market.FreightPartial>
+  <VTEHub.Market.FreightShortage>货运运输船到达时库存不足，未能取走 {0}（应取 {1} 件）；买家取消，挂单数量已释放。</VTEHub.Market.FreightShortage>
+  <VTEHub.Market.FreightNoBank>收款银行不可用或无法入账，货运运输船空载离开：{0} x{1}；挂单数量已释放。</VTEHub.Market.FreightNoBank>
+  <VTEHub.Market.FreightLost>货运运输船未能抵达，买家取消取货：{0} x{1}；挂单数量已释放。</VTEHub.Market.FreightLost>
+  <VTEHub.Market.FreightUnavailable>货运公司暂时无法派出运输船，买家取消取货：{0} x{1}。</VTEHub.Market.FreightUnavailable>
+  <VTEHub.Market.FreightLaunchFailed>货运运输船发射失败，货物已退回；买家取消取货：{0} x{1}。</VTEHub.Market.FreightLaunchFailed>
 </LanguageData>
