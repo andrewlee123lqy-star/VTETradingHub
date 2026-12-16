@@ -230,6 +230,10 @@ namespace VTEHub
                 if (positions == null) positions = new List<InvestorPosition>();
                 positions.RemoveAll(p => p == null || string.IsNullOrEmpty(p.StockId) || p.Shares <= 0);
                 if (recentFills == null) recentFills = new List<InvestorFill>();
+                // TradeCount was introduced in 1.13.0; old rule accounts loaded from
+                // earlier saves may have historical fills but no/partial counter.
+                // recentFills is the retained window (up to 30), so use it as a floor.
+                if (TradeCount < recentFills.Count) TradeCount = recentFills.Count;
             }
         }
     }
