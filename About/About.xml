@@ -3,7 +3,7 @@
   <name>VTE 贸易中心</name>
   <author>Local</author>
   <packageId>lqy.vte.tradinghub</packageId>
-  <modVersion>1.13.0</modVersion>
+  <modVersion>1.13.1</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>

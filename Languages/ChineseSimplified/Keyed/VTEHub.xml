@@ -156,4 +156,12 @@
   <VTEHub.Investors.Fallback>规则降级</VTEHub.Investors.Fallback>
   <VTEHub.Investors.Ready>模型正常</VTEHub.Investors.Ready>
   <VTEHub.Investors.RuleStatus>规则策略</VTEHub.Investors.RuleStatus>
+  <VTEHub.Stock.ModelCardTitle>估值与盈利</VTEHub.Stock.ModelCardTitle>
+  <VTEHub.Stock.ModelCardBadge>经营模型</VTEHub.Stock.ModelCardBadge>
+  <VTEHub.Stock.ModelAnchorShort>锚</VTEHub.Stock.ModelAnchorShort>
+  <VTEHub.Stock.ModelPriceAnchor>现价/锚</VTEHub.Stock.ModelPriceAnchor>
+  <VTEHub.Stock.ModelAnchorDeviation>偏离锚</VTEHub.Stock.ModelAnchorDeviation>
+  <VTEHub.Stock.ModelLastReport>上季报告</VTEHub.Stock.ModelLastReport>
+  <VTEHub.Stock.ModelLastReportValue>第 {0} 季 · 超预期 {1}</VTEHub.Stock.ModelLastReportValue>
+  <VTEHub.Stock.ModelNote>估值区间由经营模型估算，不构成买卖保证。</VTEHub.Stock.ModelNote>
 </LanguageData>

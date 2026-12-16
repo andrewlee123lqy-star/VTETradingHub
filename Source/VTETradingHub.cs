@@ -111,7 +111,6 @@ namespace VTEHub
         private int candleSpan = 1;
         private readonly bool stocksOnly;
         private Vector2 companyScroll;
-        private Vector2 modelScroll;
 
         private int marketBankIndex;
         private int marketCompanyIndex;
@@ -195,7 +194,6 @@ namespace VTEHub
                 "VTEHub.TabStocksKline".Translate(),
                 "VTEHub.TabContracts".Translate(),
                 "VTEHub.TabBank".Translate(),
-                "VTEHub.TabModel".Translate(),
                 "VTEHub.TabMarket".Translate(),
                 "VTEHub.TabInvestors".Translate()
             };
@@ -220,9 +218,8 @@ namespace VTEHub
             else if (tab == 2) DrawCandlesTab(content);
             else if (tab == 3) DrawEmbedded(contracts, content);
             else if (tab == 4) DrawBankTab(content);
-            else if (tab == 5) DrawModelTab(content);
-            else if (tab == 6) DrawMarketTab(content);
-            else if (tab == 7) DrawInvestorsTab(content);
+            else if (tab == 5) DrawMarketTab(content);
+            else if (tab == 6) DrawInvestorsTab(content);
         }
 
         // VTE 的窗口内部全部用 0 开始的绝对坐标，不理会传入 Rect 的 x/y。
@@ -465,134 +462,6 @@ namespace VTEHub
                         orderMaxDays <= 0
                             ? "VTEHub.Market.Today".Translate()
                             : "VTEHub.Market.DaysRange".Translate(orderMinDays.ToString(), orderMaxDays.ToString()));
-                }
-                Widgets.EndScrollView();
-            }
-            finally
-            {
-                GUI.EndGroup();
-            }
-        }
-
-        private void DrawModelTab(Rect rect)
-        {
-            GUI.BeginGroup(rect);
-            try
-            {
-                Text.Font = GameFont.Small;
-                Text.Anchor = TextAnchor.UpperLeft;
-                GUI.color = Color.white;
-                if (!VTEHubMod.StockModelEnabled)
-                {
-                    Widgets.Label(new Rect(0f, 0f, rect.width, 30f), "VTEHub.ModelDisabled".Translate());
-                    return;
-                }
-                if (StockDynamicsComponent.Instance == null)
-                {
-                    Widgets.Label(new Rect(0f, 0f, rect.width, 30f), "VTEHub.ModelNoData".Translate());
-                    return;
-                }
-                List<Company> list = TradingManager.Instance == null ? null : TradingManager.Instance.companies;
-                if (list == null || list.Count == 0)
-                {
-                    Widgets.Label(new Rect(0f, 0f, rect.width, 30f), "VTEHub.NoCompanies".Translate());
-                    return;
-                }
-
-                Text.Font = GameFont.Tiny;
-                Widgets.Label(new Rect(8f, 2f, 230f, 20f), "VTEHub.ModelCompany".Translate());
-                Widgets.Label(new Rect(250f, 2f, 70f, 20f), "VTEHub.ModelPrice".Translate());
-                Widgets.Label(new Rect(322f, 2f, 110f, 20f), "VTEHub.ModelAnchor".Translate());
-                Widgets.Label(new Rect(440f, 2f, 60f, 20f), "VTEHub.ModelDeviation".Translate());
-                Widgets.Label(new Rect(510f, 2f, 60f, 20f), "VTEHub.ModelVolatility".Translate());
-                Widgets.Label(new Rect(570f, 2f, 60f, 20f), "VTEHub.ModelInventory".Translate());
-                Widgets.Label(new Rect(630f, 2f, 80f, 20f), "VTEHub.ModelStatus".Translate());
-                Widgets.Label(new Rect(720f, 2f, 90f, 20f), "VTEHub.ModelQuarterRevenue".Translate());
-                Widgets.Label(new Rect(815f, 2f, 90f, 20f), "VTEHub.ModelQuarterProfit".Translate());
-                TooltipHandler.TipRegion(new Rect(322f, 0f, 110f, 20f), "VTEHub.ModelValuationTip".Translate());
-                Text.Font = GameFont.Small;
-
-                float rowHeight = 28f;
-                Rect viewRect = new Rect(0f, 24f, rect.width, rect.height - 24f);
-                Rect scrollRect = new Rect(0f, 0f, rect.width - 18f, list.Count * rowHeight);
-                Widgets.BeginScrollView(viewRect, ref modelScroll, scrollRect);
-                for (int i = 0; i < list.Count; i++)
-                {
-                    Company c = list[i];
-                    if (c == null) continue;
-                    StockState st = StockDynamicsComponent.Instance.GetState(c);
-                    if (st == null) continue;
-                    float y = i * rowHeight;
-                    Rect row = new Rect(0f, y, scrollRect.width, rowHeight);
-                    if (i % 2 == 1) Widgets.DrawLightHighlight(row);
-                    Widgets.Label(new Rect(8f, y, 230f, rowHeight), c.name);
-
-                    float price = StockMarketSession.DisplayPrice(c);
-                    float anchor = Mathf.Max(0.01f, st.anchor);
-                    float dailyVol = Mathf.Sqrt(Mathf.Max(0f, st.variance));
-                    float uncertainty = Mathf.Clamp(0.10f + dailyVol * 2f, 0.10f, 0.25f);
-                    float lower = anchor * (1f - uncertainty);
-                    float upper = anchor * (1f + uncertainty);
-
-                    Widgets.Label(new Rect(250f, y, 70f, rowHeight), price.ToString("F1"));
-                    Widgets.Label(new Rect(322f, y, 110f, rowHeight), lower.ToString("F0") + "~" + upper.ToString("F0"));
-
-                    string verdict;
-                    if (price > upper)
-                    {
-                        GUI.color = new Color(0.9f, 0.4f, 0.35f);
-                        verdict = "VTEHub.ModelOverpriced".Translate();
-                    }
-                    else if (price < lower)
-                    {
-                        GUI.color = new Color(0.45f, 0.85f, 0.45f);
-                        verdict = "VTEHub.ModelUnderpriced".Translate();
-                    }
-                    else
-                    {
-                        GUI.color = Color.gray;
-                        verdict = "VTEHub.ModelFair".Translate();
-                    }
-                    Widgets.Label(new Rect(440f, y, 60f, rowHeight), verdict);
-                    GUI.color = Color.white;
-                    Widgets.Label(new Rect(510f, y, 60f, rowHeight), (dailyVol * 100f).ToString("F1") + "%");
-                    WorldResourceLedger ledger = WorldResourceLedger.Instance;
-                    IndustrialPlant plant = ledger == null ? null : ledger.PlantFor(c.loadID);
-                    Widgets.Label(new Rect(570f, y, 60f, rowHeight), plant == null || plant.Suspended || plant.Product == null
-                        ? "—" : plant.Available.ToString());
-
-                    string status;
-                    if (st.limitState > 0)
-                    {
-                        GUI.color = new Color(0.9f, 0.4f, 0.35f);
-                        status = "VTEHub.ModelLimitUp".Translate();
-                    }
-                    else if (st.limitState < 0)
-                    {
-                        GUI.color = new Color(0.45f, 0.85f, 0.45f);
-                        status = "VTEHub.ModelLimitDown".Translate();
-                    }
-                    else
-                    {
-                        status = "VTEHub.ModelNormal".Translate();
-                    }
-                    Widgets.Label(new Rect(630f, y, 80f, rowHeight), status);
-                    GUI.color = Color.white;
-                    Widgets.Label(new Rect(720f, y, 90f, rowHeight), Mathf.RoundToInt(st.quarterRevenue).ToStringMoney());
-                    GUI.color = st.quarterProfit >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
-                    Widgets.Label(new Rect(815f, y, 90f, rowHeight), Mathf.RoundToInt(st.quarterProfit).ToStringMoney());
-                    GUI.color = Color.white;
-                    CompanyQuarterReport report = StockDynamicsComponent.Instance.ReportFor(c.loadID, st.lastReportQuarter);
-                    if (report != null)
-                        TooltipHandler.TipRegion(row, report.Line(c.name));
-                    else if (st.lastReportQuarter >= 0)
-                    {
-                        TooltipHandler.TipRegion(row, "VTEHub.LastReportTip".Translate(
-                            (st.lastReportQuarter + 1).ToString(),
-                            Mathf.RoundToInt(st.lastReportRevenue).ToStringMoney(),
-                            Mathf.RoundToInt(st.lastReportProfit).ToStringMoney(),
-                            (st.lastReportSurprise * 100f).ToString("+0.0;-0.0;0.0")));
-                    }
                 }
                 Widgets.EndScrollView();
             }
@@ -856,6 +725,17 @@ namespace VTEHub
             DrawStockBook(new Rect(rect.width - depthWidth, 0f, depthWidth, chartHeight), market, company);
             Widgets.DrawLineHorizontal(rightX, chartHeight + 2f, rightWidth);
             DrawStockTradePanel(new Rect(rightX, chartHeight + 10f, rightWidth, rect.height - chartHeight - 12f), company);
+            // Model-page information is merged into the stock page: the right
+            // side of the trade panel shows valuation, risk and earnings for
+            // the currently selected company.
+            const float modelX = 620f;
+            float modelWidth = rightWidth - modelX;
+            if (modelWidth >= 170f)
+            {
+                Widgets.DrawBoxSolid(new Rect(rightX + modelX - 10f, chartHeight + 8f, 1f, rect.height - chartHeight - 12f),
+                    new Color(1f, 1f, 1f, 0.08f));
+                DrawStockModelCard(new Rect(rightX + modelX, chartHeight + 10f, modelWidth, rect.height - chartHeight - 12f), company);
+            }
         }
 
         private static void DrawStockBook(Rect rect, StockMarketSession market, Company company)
@@ -1012,7 +892,7 @@ namespace VTEHub
                     }
                     Find.WindowStack.Add(new FloatMenu(options));
                 }
-                Widgets.Label(new Rect(445f, 30f, 300f, 28f), "VTEHub.Stock.Balance".Translate(bank.DepositAmount.ToStringMoney()));
+                Widgets.Label(new Rect(445f, 30f, 165f, 28f), "VTEHub.Stock.Balance".Translate(bank.DepositAmount.ToStringMoney()));
 
                 if (company.sharesHeldByPlayer == null) company.sharesHeldByPlayer = new List<Share>();
                 int held = company.sharesHeldByPlayer.Count;
@@ -1021,7 +901,7 @@ namespace VTEHub
                 float avg = held > 0 ? costBasis / held : 0f;
                 float profit = StockMarketSession.DisplayPrice(company) * held - costBasis;
                 Text.Font = GameFont.Tiny;
-                Widgets.Label(new Rect(0f, 62f, 700f, 22f),
+                Widgets.Label(new Rect(0f, 62f, 600f, 22f),
                     "VTEHub.Stock.Holdings".Translate(held.ToString(), avg.ToString("F1"), profit.ToString("+0.0;-0.0;0.0")));
                 Text.Font = GameFont.Small;
 
@@ -1051,13 +931,222 @@ namespace VTEHub
                     "VTEHub.Stock.FollowNews".Translate(), ref company.playerFollowsNews);
                 if (!stockMessage.NullOrEmpty())
                 {
-                    Widgets.Label(new Rect(0f, 202f, 900f, 24f), stockMessage);
+                    Widgets.Label(new Rect(0f, 202f, 600f, 24f), stockMessage);
                 }
             }
             finally
             {
                 GUI.EndGroup();
             }
+        }
+
+        // Compact per-company valuation/earnings card merged from the former
+        // Model tab.  It sits right of the order controls so the selected
+        // company's model context is visible while trading.
+        private void DrawStockModelCard(Rect rect, Company company)
+        {
+            GUI.BeginGroup(rect);
+            try
+            {
+                Text.Font = GameFont.Small;
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.WordWrap = false;
+                GUI.color = Color.white;
+                Widgets.DrawBoxSolid(new Rect(0f, 0f, rect.width, rect.height), new Color(1f, 1f, 1f, 0.035f));
+                Widgets.DrawBoxSolid(new Rect(0f, 0f, 2f, rect.height), new Color(0.96f, 0.84f, 0.48f, 0.65f));
+                float pad = 12f;
+                float width = Mathf.Max(120f, rect.width - pad * 2f);
+                bool compact = rect.width < 275f || rect.height < 350f;
+                float rowHeight = Mathf.Clamp((rect.height - 102f) / 10f, 17f, compact ? 23f : 25f);
+                float labelWidth = compact ? 80f : 96f;
+                float valueX = pad + labelWidth;
+                float valueWidth = Mathf.Max(40f, rect.width - valueX - 8f);
+
+                Widgets.Label(new Rect(pad, 4f, width, 24f), "VTEHub.Stock.ModelCardTitle".Translate());
+                Text.Font = GameFont.Tiny;
+                Text.Anchor = TextAnchor.MiddleRight;
+                GUI.color = new Color(0.72f, 0.72f, 0.72f);
+                Widgets.Label(new Rect(pad, 4f, width, 24f), "VTEHub.Stock.ModelCardBadge".Translate());
+                Text.Anchor = TextAnchor.UpperLeft;
+                GUI.color = Color.white;
+
+                if (!VTEHubMod.StockModelEnabled)
+                {
+                    Text.Font = GameFont.Small;
+                    Text.WordWrap = true;
+                    Widgets.Label(new Rect(pad, 34f, width, 60f), "VTEHub.ModelDisabled".Translate());
+                    return;
+                }
+                StockDynamicsComponent dynamics = StockDynamicsComponent.Instance;
+                if (dynamics == null)
+                {
+                    Text.Font = GameFont.Small;
+                    Text.WordWrap = true;
+                    Widgets.Label(new Rect(pad, 34f, width, 60f), "VTEHub.ModelNoData".Translate());
+                    return;
+                }
+                StockState st = dynamics.GetState(company);
+                if (st == null)
+                {
+                    Text.Font = GameFont.Small;
+                    Text.WordWrap = true;
+                    Widgets.Label(new Rect(pad, 34f, width, 60f), "VTEHub.ModelNoData".Translate());
+                    return;
+                }
+
+                float price = StockMarketSession.DisplayPrice(company);
+                float anchor = Mathf.Max(0.01f, st.anchor);
+                float dailyVol = Mathf.Sqrt(Mathf.Max(0f, st.variance));
+                float uncertainty = Mathf.Clamp(0.10f + dailyVol * 2f, 0.10f, 0.25f);
+                float lower = anchor * (1f - uncertainty);
+                float upper = anchor * (1f + uncertainty);
+
+                string verdict;
+                Color verdictColor;
+                if (price > upper)
+                {
+                    verdict = "VTEHub.ModelOverpriced".Translate();
+                    verdictColor = new Color(0.9f, 0.4f, 0.35f);
+                }
+                else if (price < lower)
+                {
+                    verdict = "VTEHub.ModelUnderpriced".Translate();
+                    verdictColor = new Color(0.45f, 0.85f, 0.45f);
+                }
+                else
+                {
+                    verdict = "VTEHub.ModelFair".Translate();
+                    verdictColor = new Color(0.72f, 0.72f, 0.72f);
+                }
+
+                // Valuation range bar: anchor at centre, current price as a marker.
+                float barY = 34f;
+                float barHeight = 8f;
+                Rect track = new Rect(pad, barY, width, barHeight);
+                Widgets.DrawBoxSolid(track, new Color(verdictColor.r, verdictColor.g, verdictColor.b, 0.30f));
+                Widgets.DrawBoxSolid(new Rect(pad + width / 2f - 1f, barY - 3f, 2f, barHeight + 6f), new Color(1f, 1f, 1f, 0.55f));
+                float markerT = Mathf.Clamp01((price - lower) / Mathf.Max(0.0001f, upper - lower));
+                float markerX = pad + markerT * Mathf.Max(1f, width - 6f);
+                Widgets.DrawBoxSolid(new Rect(markerX, barY - 4f, 6f, barHeight + 8f), verdictColor);
+                Text.Font = GameFont.Tiny;
+                GUI.color = new Color(0.62f, 0.62f, 0.62f);
+                Text.Anchor = TextAnchor.UpperLeft;
+                Widgets.Label(new Rect(pad, barY + barHeight + 1f, 70f, 16f), lower.ToString("F0"));
+                Text.Anchor = TextAnchor.UpperRight;
+                Widgets.Label(new Rect(pad + width - 70f, barY + barHeight + 1f, 70f, 16f), upper.ToString("F0"));
+                Text.Anchor = TextAnchor.UpperCenter;
+                Widgets.Label(new Rect(pad + width / 2f - 50f, barY + barHeight + 1f, 100f, 16f),
+                    "VTEHub.Stock.ModelAnchorShort".Translate() + " " + anchor.ToString("F1"));
+                Text.Anchor = TextAnchor.UpperLeft;
+                GUI.color = Color.white;
+                TooltipHandler.TipRegion(new Rect(pad, barY - 4f, width, barHeight + 22f), "VTEHub.ModelValuationTip".Translate());
+
+                float y = 66f;
+                string anchorDeviation = ((price - anchor) / anchor * 100f).ToString("+0.0;-0.0;0.0") + "%";
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.ModelAnchor".Translate(), lower.ToString("F0") + "~" + upper.ToString("F0"), Color.white);
+                TooltipHandler.TipRegion(new Rect(pad, y - 1f, width, rowHeight), "VTEHub.ModelValuationTip".Translate());
+                y += rowHeight;
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.ModelDeviation".Translate(), verdict, verdictColor);
+                y += rowHeight;
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.Stock.ModelPriceAnchor".Translate(), price.ToString("F1") + " / " + anchor.ToString("F1"), Color.white);
+                y += rowHeight;
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.Stock.ModelAnchorDeviation".Translate(), anchorDeviation, verdictColor);
+                y += rowHeight;
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.ModelVolatility".Translate(), (dailyVol * 100f).ToString("F1") + "%", Color.white);
+                y += rowHeight;
+                WorldResourceLedger ledger = WorldResourceLedger.Instance;
+                IndustrialPlant plant = ledger == null ? null : ledger.PlantFor(company.loadID);
+                string inventory = plant == null || plant.Suspended || plant.Product == null ? "—" : plant.Available.ToString();
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.ModelInventory".Translate(), inventory, Color.white);
+                y += rowHeight;
+
+                string status;
+                Color statusColor;
+                if (st.limitState > 0)
+                {
+                    status = "VTEHub.ModelLimitUp".Translate();
+                    statusColor = new Color(0.9f, 0.4f, 0.35f);
+                }
+                else if (st.limitState < 0)
+                {
+                    status = "VTEHub.ModelLimitDown".Translate();
+                    statusColor = new Color(0.45f, 0.85f, 0.45f);
+                }
+                else
+                {
+                    status = "VTEHub.ModelNormal".Translate();
+                    statusColor = Color.white;
+                }
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.ModelStatus".Translate(), status, statusColor);
+                y += rowHeight;
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.ModelQuarterRevenue".Translate(), Mathf.RoundToInt(st.quarterRevenue).ToStringMoney(), Color.white);
+                y += rowHeight;
+                Color profitColor = st.quarterProfit >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.ModelQuarterProfit".Translate(), Mathf.RoundToInt(st.quarterProfit).ToStringMoney(), profitColor);
+                y += rowHeight;
+
+                string lastReport = "—";
+                Color lastReportColor = Color.white;
+                if (st.lastReportQuarter >= 0)
+                {
+                    lastReport = "VTEHub.Stock.ModelLastReportValue".Translate(
+                        (st.lastReportQuarter + 1).ToString(),
+                        (st.lastReportSurprise * 100f).ToString("+0.0;-0.0;0.0") + "%");
+                    lastReportColor = st.lastReportSurprise >= 0f ? new Color(0.45f, 0.85f, 0.45f) : new Color(0.9f, 0.4f, 0.35f);
+                }
+                DrawStockModelRow(pad, y, labelWidth, valueX, valueWidth, rowHeight, compact,
+                    "VTEHub.Stock.ModelLastReport".Translate(), lastReport, lastReportColor);
+                if (st.lastReportQuarter >= 0)
+                {
+                    CompanyQuarterReport report = dynamics.ReportFor(company.loadID, st.lastReportQuarter);
+                    string tip = report != null ? report.Line(company.name) : "VTEHub.LastReportTip".Translate(
+                        (st.lastReportQuarter + 1).ToString(),
+                        Mathf.RoundToInt(st.lastReportRevenue).ToStringMoney(),
+                        Mathf.RoundToInt(st.lastReportProfit).ToStringMoney(),
+                        (st.lastReportSurprise * 100f).ToString("+0.0;-0.0;0.0"));
+                    TooltipHandler.TipRegion(new Rect(pad, y - 1f, width, rowHeight), tip);
+                }
+                y += rowHeight;
+
+                if (y + 26f <= rect.height)
+                {
+                    Text.Font = GameFont.Tiny;
+                    Text.WordWrap = true;
+                    GUI.color = new Color(0.60f, 0.60f, 0.60f);
+                    Widgets.Label(new Rect(pad, y + 2f, width, Mathf.Min(32f, rect.height - y - 2f)),
+                        "VTEHub.Stock.ModelNote".Translate());
+                    Text.WordWrap = false;
+                    GUI.color = Color.white;
+                }
+            }
+            finally
+            {
+                Text.Anchor = TextAnchor.UpperLeft;
+                Text.WordWrap = true;
+                GUI.color = Color.white;
+                GUI.EndGroup();
+            }
+        }
+
+        private static void DrawStockModelRow(float pad, float y, float labelWidth, float valueX, float valueWidth,
+            float rowHeight, bool compact, string label, string value, Color valueColor)
+        {
+            Text.Font = compact ? GameFont.Tiny : GameFont.Small;
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = new Color(0.70f, 0.70f, 0.70f);
+            Widgets.Label(new Rect(pad, y, labelWidth, rowHeight), label);
+            GUI.color = valueColor;
+            Widgets.Label(new Rect(valueX, y, valueWidth, rowHeight), value);
+            GUI.color = Color.white;
         }
 
         private void DrawMarketOrder(Rect rect, Company company, Bank bank, StockMarketSession market,
